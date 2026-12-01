@@ -92,7 +92,7 @@
                 </p>
                 <hr style="border: none; border-top: 1px solid #eeeeee; margin: 26px 0;">
                 <p style="font-size: 12px; color: #888894; margin: 0; line-height: 1.5;">
-                  <strong>Weisdom Design Build</strong> — Architecture & Development<br>
+                  <strong>Weisdom Design Build</strong><br>
                   Project: Ample Living, Kudasan-Koba Highway, Gandhinagar, Gujarat 382421
                 </p>
               </td>
@@ -204,7 +204,7 @@
                 </div>
                 <hr style="border: none; border-top: 1px solid #eeeeee; margin: 24px 0;">
                 <p style="font-size: 12px; color: #888894; margin: 0; line-height: 1.5;">
-                  <strong>Weisdom Design Build</strong> — Architecture & Development<br>
+                  <strong>Weisdom Design Build</strong><br>
                   Questions? Call our concierge at +91 98765 43210 or reply to this email.
                 </p>
               </td>
