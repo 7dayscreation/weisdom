@@ -64,6 +64,41 @@
         }, durationMs || 6000);
     }
 
+    // ── Shared Legal, RERA & DPDP Footer ──────────────────────────────────
+    function renderEmailFooter(reasonHtml, isAdmin) {
+        if (isAdmin) {
+            return `
+                <hr style="border: none; border-top: 1px solid #eeeeee; margin: 20px 0 14px 0;">
+                <p style="font-size: 11px; color: #777782; margin: 0 0 6px 0; line-height: 1.5;">
+                  <strong>Weisdom Design Build</strong> &nbsp;|&nbsp; Internal Lead Notification (<a href="https://weisdom.co.in" style="color: #55555f; text-decoration: underline;">weisdom.co.in</a>)
+                </p>
+                <p style="font-size: 10.5px; color: #888894; margin: 0; line-height: 1.5;">
+                  <strong>Confidentiality &amp; DPDP Terms:</strong> This lead record contains personal information collected with explicit user consent on weisdom.co.in under India's DPDP Act, 2023. Use strictly for authorized project consultation and site visit coordination in compliance with our <a href="https://weisdom.co.in/privacy-policy/" style="color: #666672; text-decoration: underline;">Privacy Policy</a> &amp; <a href="https://weisdom.co.in/rera-policy/" style="color: #666672; text-decoration: underline;">RERA Policy &amp; Terms</a>.
+                </p>`;
+        }
+
+        return `
+                <hr style="border: none; border-top: 1px solid #eeeeee; margin: 24px 0 18px 0;">
+                <p style="font-size: 12px; color: #3f3f48; margin: 0 0 8px 0; line-height: 1.55;">
+                  <strong>Weisdom Design Build</strong><br>
+                  Ample Living, Beside Umarose Nursery, Koba-Gandhinagar Highway, Kudasan, Gandhinagar.<br>
+                  Phone: +91 90190 03131 &nbsp;|&nbsp; Email: <a href="mailto:info@weisdom.co.in" style="color: #3f3f48; text-decoration: none;">info@weisdom.co.in</a> &nbsp;|&nbsp; Web: <a href="https://weisdom.co.in" style="color: #3f3f48; text-decoration: underline;">weisdom.co.in</a>
+                </p>
+                <p style="font-size: 11.5px; color: #666672; margin: 0 0 10px 0; line-height: 1.5;">
+                  ${reasonHtml}
+                </p>
+                <p style="font-size: 11px; color: #888894; margin: 0 0 10px 0; line-height: 1.55;">
+                  <strong>Terms, RERA &amp; Privacy Disclaimer:</strong> Project details, visuals, layouts, and specifications shared in this email are for informational purposes only and do not constitute an offer, solicitation, advertisement, or contract under the Real Estate (Regulation and Development) Act, 2016 (RERA). Please verify all details directly with our authorised representatives before making any booking or decision. Personal data is processed strictly for your requested communication under India's Digital Personal Data Protection (DPDP) Act, 2023. To withdraw consent or request data deletion, contact <a href="mailto:info@weisdom.co.in" style="color: #666672; text-decoration: underline;">info@weisdom.co.in</a>.
+                </p>
+                <p style="font-size: 11px; color: #888894; margin: 0; line-height: 1.5;">
+                  <a href="https://weisdom.co.in/privacy-policy/" target="_blank" style="color: #55555f; text-decoration: underline;">Privacy Policy</a>
+                  &nbsp;&middot;&nbsp;
+                  <a href="https://weisdom.co.in/rera-policy/" target="_blank" style="color: #55555f; text-decoration: underline;">RERA Policy &amp; Terms</a>
+                  &nbsp;&middot;&nbsp;
+                  <a href="https://weisdom.co.in/connect/" target="_blank" style="color: #55555f; text-decoration: underline;">Contact Us</a>
+                </p>`;
+    }
+
     // ── Email HTML Templates ───────────────────────────────────────────────
     function renderOtpEmail(otp, name) {
         return `
@@ -90,11 +125,7 @@
                 <p style="font-size: 12.5px; color: #777782; margin: 0 0 10px 0; line-height: 1.4;">
                   This code expires in 10 minutes. If you did not initiate this visit request, please disregard this email.
                 </p>
-                <hr style="border: none; border-top: 1px solid #eeeeee; margin: 26px 0;">
-                <p style="font-size: 12px; color: #888894; margin: 0; line-height: 1.5;">
-                  <strong>Weisdom Design Build</strong><br>
-                  Project: Ample Living, Kudasan-Koba Highway, Gandhinagar, Gujarat 382421
-                </p>
+                ${renderEmailFooter('You received this email because a site visit verification code was requested at <a href="https://weisdom.co.in" style="color: #55555f; text-decoration: underline;">weisdom.co.in</a>.', false)}
               </td>
             </tr>
           </table>
@@ -130,18 +161,15 @@
                   <p style="font-size: 13px; font-weight: 600; color: #111115; margin: 0 0 6px 0;">Project Quick Facts:</p>
                   <ul style="font-size: 13px; color: #555562; margin: 0; padding-left: 18px; line-height: 1.7;">
                     <li>Location: Kudasan-Koba Highway, Gandhinagar</li>
-                    <li>Architecture: Weisdom Design Build</li>
-                    <li>Typology: 3 BHK & 4 BHK Living & Amenities</li>
-                    <li>RERA Approved: PR/GJ/GANDHINAGAR/GANDHINAGAR/Others/RAA09068/200921</li>
+                    <li>Developer: Weisdom Design Build</li>
+                    <li>Typology: 4 &amp; 5 BHK, Duplex Residences</li>
+                    <li>Website: <a href="https://weisdom.co.in" style="color: #555562; text-decoration: underline;">weisdom.co.in</a></li>
                   </ul>
                 </div>
                 <p style="font-size: 12.5px; color: #777782; margin: 0 0 8px 0; line-height: 1.5;">
-                  Our architecture advisors are available to answer queries or arrange a personalized walkthrough.
+                  Our advisory team is available to answer queries or arrange a personalized site walkthrough.
                 </p>
-                <hr style="border: none; border-top: 1px solid #eeeeee; margin: 24px 0;">
-                <p style="font-size: 11.5px; color: #888894; margin: 0; line-height: 1.5;">
-                  You received this email because you requested the brochure at weisdom.in in compliance with India's DPDP Act 2023.
-                </p>
+                ${renderEmailFooter('You received this email because you requested the brochure at <a href="https://weisdom.co.in" style="color: #55555f; text-decoration: underline;">weisdom.co.in</a>.', false)}
               </td>
             </tr>
           </table>
@@ -165,6 +193,7 @@
                 <tr><td style="color: #777;"><strong>DPDP Consent:</strong></td><td style="color: #2e8d53;">✓ Explicitly Granted (${lead.dpdp_timestamp || new Date().toISOString()})</td></tr>
                 <tr><td style="color: #777;"><strong>Lead Source:</strong></td><td>${lead.source || 'Website'}</td></tr>
               </table>
+              ${renderEmailFooter('', true)}
             </td></tr>
           </table>
         </body>
@@ -188,25 +217,21 @@
               <td style="padding: 32px;">
                 <p style="font-size: 15px; margin: 0 0 14px 0; line-height: 1.5;">Hello <strong>${lead.name}</strong>,</p>
                 <p style="font-size: 14px; margin: 0 0 24px 0; line-height: 1.6; color: #55555f;">
-                  Your site visit request has been verified and confirmed. Our architecture team looks forward to welcoming you to the site.
+                  Your site visit request has been verified and confirmed. Our team looks forward to welcoming you to the site.
                 </p>
                 <table width="100%" cellpadding="10" cellspacing="0" style="background: #fbfbfc; border: 1px solid #e5e5eb; border-radius: 4px; font-size: 13.5px; margin-bottom: 24px;">
                   <tr><td width="130" style="color: #777785; border-bottom: 1px solid #f0f0f3;">Project:</td><td style="font-weight: 600; border-bottom: 1px solid #f0f0f3;">${lead.project}</td></tr>
                   <tr><td style="color: #777785; border-bottom: 1px solid #f0f0f3;">Visit Date:</td><td style="font-weight: 600; border-bottom: 1px solid #f0f0f3;">${lead.visit_date}</td></tr>
                   <tr><td style="color: #777785; border-bottom: 1px solid #f0f0f3;">Time Slot:</td><td style="font-weight: 600; border-bottom: 1px solid #f0f0f3;">${lead.visit_time}</td></tr>
                   <tr><td style="color: #777785; border-bottom: 1px solid #f0f0f3;">Email OTP:</td><td style="color: #2e8d53; font-weight: 600; border-bottom: 1px solid #f0f0f3;">✓ Verified</td></tr>
-                  <tr><td style="color: #777785;">Site Address:</td><td style="line-height: 1.5;">Kudasan-Koba Highway, Kudasan, Gandhinagar, Gujarat 382421</td></tr>
+                  <tr><td style="color: #777785;">Site Address:</td><td style="line-height: 1.5;">Ample Living, Beside Umarose Nursery, Koba-Gandhinagar Highway, Kudasan, Gandhinagar.</td></tr>
                 </table>
                 <div style="text-align: center; margin: 26px 0;">
-                  <a href="https://maps.google.com/?q=Ample+Living+Kudasan+Gandhinagar" target="_blank" style="display: inline-block; background: #111115; color: #ffffff; text-decoration: none; padding: 13px 26px; font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; border-radius: 2px; font-weight: 500;">
+                  <a href="https://maps.app.goo.gl/Jv4DbKHLY1x8UxHGA" target="_blank" style="display: inline-block; background: #111115; color: #ffffff; text-decoration: none; padding: 13px 26px; font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; border-radius: 2px; font-weight: 500;">
                     Open Site in Google Maps
                   </a>
                 </div>
-                <hr style="border: none; border-top: 1px solid #eeeeee; margin: 24px 0;">
-                <p style="font-size: 12px; color: #888894; margin: 0; line-height: 1.5;">
-                  <strong>Weisdom Design Build</strong><br>
-                  Questions? Call our concierge at +91 98765 43210 or reply to this email.
-                </p>
+                ${renderEmailFooter('You received this email because you scheduled and verified a site visit at <a href="https://weisdom.co.in" style="color: #55555f; text-decoration: underline;">weisdom.co.in</a>.', false)}
               </td>
             </tr>
           </table>
@@ -233,6 +258,7 @@
                 ${lead.notes ? `<tr><td style="color: #777;"><strong>Visitor Notes:</strong></td><td>${lead.notes}</td></tr>` : ''}
                 <tr><td style="color: #777;"><strong>Source URL:</strong></td><td>${lead.source}</td></tr>
               </table>
+              ${renderEmailFooter('', true)}
             </td></tr>
           </table>
         </body>
