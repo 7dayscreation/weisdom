@@ -11,7 +11,7 @@
 
     const DEFAULT_CONFIG = {
         resend_api_key: '',
-        sender_email: 'Weisdom Design Build <onboarding@resend.dev>',
+        sender_email: 'Weisdom Design Build <noreply@weisdom.co.in>',
         admin_email: 'info@weisdom.co.in',
         worker_url: 'https://weisdom-mailer.info-f6c.workers.dev',
         crm_webhook_url: ''
@@ -25,6 +25,9 @@
             if (!merged.worker_url) merged.worker_url = DEFAULT_CONFIG.worker_url;
             if (!merged.admin_email || merged.admin_email === 'info@weisdom.in') {
                 merged.admin_email = DEFAULT_CONFIG.admin_email;
+            }
+            if (!merged.sender_email || merged.sender_email.includes('onboarding@resend.dev')) {
+                merged.sender_email = DEFAULT_CONFIG.sender_email;
             }
             return merged;
         } catch (e) {

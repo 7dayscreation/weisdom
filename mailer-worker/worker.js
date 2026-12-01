@@ -87,7 +87,11 @@ export default {
             }
 
             const to = Array.isArray(data.to) ? data.to : [data.to];
-            const from = data.from || "Weisdom Design Build <onboarding@resend.dev>";
+            const requestedFrom = (data.from || "").trim();
+            const from =
+                requestedFrom && !requestedFrom.includes("onboarding@resend.dev")
+                    ? requestedFrom
+                    : "Weisdom Design Build <noreply@weisdom.co.in>";
 
             const resendResponse = await fetch("https://api.resend.com/emails", {
                 method: "POST",
