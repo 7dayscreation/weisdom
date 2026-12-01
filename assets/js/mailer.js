@@ -12,15 +12,21 @@
     const DEFAULT_CONFIG = {
         resend_api_key: '',
         sender_email: 'Weisdom Design Build <onboarding@resend.dev>',
-        admin_email: 'info@weisdom.in',
-        worker_url: '',
+        admin_email: 'info@weisdom.co.in',
+        worker_url: 'https://weisdom-mailer.info-f6c.workers.dev',
         crm_webhook_url: ''
     };
 
     function getConfig() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            return raw ? Object.assign({}, DEFAULT_CONFIG, JSON.parse(raw)) : Object.assign({}, DEFAULT_CONFIG);
+            if (!raw) return Object.assign({}, DEFAULT_CONFIG);
+            const merged = Object.assign({}, DEFAULT_CONFIG, JSON.parse(raw));
+            if (!merged.worker_url) merged.worker_url = DEFAULT_CONFIG.worker_url;
+            if (!merged.admin_email || merged.admin_email === 'info@weisdom.in') {
+                merged.admin_email = DEFAULT_CONFIG.admin_email;
+            }
+            return merged;
         } catch (e) {
             return Object.assign({}, DEFAULT_CONFIG);
         }
@@ -238,18 +244,22 @@
         // 1. Try Cloudflare Worker mailer if configured
         if (cfg.worker_url) {
             try {
+                const payload = {
+                    to: toList,
+                    subject: subject,
+                    html: html,
+                    from: cfg.sender_email
+                };
+                if (cfg.resend_api_key) {
+                    payload.apiKey = cfg.resend_api_key;
+                }
                 const res = await fetch(cfg.worker_url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        to: toList,
-                        subject: subject,
-                        html: html,
-                        from: cfg.sender_email,
-                        apiKey: cfg.resend_api_key
-                    })
+                    body: JSON.stringify(payload)
                 });
-                return { success: res.ok, status: res.status };
+                const data = await res.json().catch(() => ({}));
+                return { success: res.ok, status: res.status, data };
             } catch (err) {
                 console.warn('Worker dispatch failed, falling back to direct API', err);
             }
@@ -331,8 +341,11 @@
             const res = await dispatchEmail(email, subject, html);
             if (res.simulated) {
                 showToast(`<strong>TEST MODE OTP:</strong> Your verification code is <strong>${otp}</strong> (Enter to verify).`, 9000);
-            } else {
+            } else if (res.success) {
                 showToast(`Verification code dispatched to <strong>${email}</strong>. Check your inbox.`, 5000);
+            } else {
+                const errMsg = (res.data && (res.data.message || res.data.error)) || 'Email service unavailable.';
+                showToast(`Could not send OTP email (${errMsg}).`, 7000);
             }
             return res;
         },

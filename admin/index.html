@@ -737,19 +737,19 @@
                             <div class="field-group">
                                 <label class="field-label" for="cfgSenderEmail">Sender Email (From)</label>
                                 <input type="text" id="cfgSenderEmail" class="field-input" placeholder="Weisdom Design Build &lt;onboarding@resend.dev&gt;">
-                                <p class="field-help">Use <strong>onboarding@resend.dev</strong> for testing, or your verified domain sender (e.g. <strong>connect@weisdom.in</strong>).</p>
+                                <p class="field-help">Use <strong>onboarding@resend.dev</strong> for testing, or your verified domain sender (e.g. <strong>noreply@weisdom.co.in</strong>).</p>
                             </div>
 
                             <div class="field-group">
                                 <label class="field-label" for="cfgAdminEmail">Admin Notification Recipient (To)</label>
-                                <input type="email" id="cfgAdminEmail" class="field-input" placeholder="info@weisdom.in">
+                                <input type="email" id="cfgAdminEmail" class="field-input" placeholder="info@weisdom.co.in">
                                 <p class="field-help">Where lead alerts and appointment notifications are immediately delivered.</p>
                             </div>
 
                             <div class="field-group">
-                                <label class="field-label" for="cfgWorkerUrl">Optional Cloudflare Worker Proxy URL</label>
-                                <input type="url" id="cfgWorkerUrl" class="field-input" placeholder="https://weisdom-mailer.workers.dev">
-                                <p class="field-help">Optional: Leave empty to dispatch directly via Resend API, or paste your deployed Cloudflare Worker URL.</p>
+                                <label class="field-label" for="cfgWorkerUrl">Cloudflare Worker Proxy URL</label>
+                                <input type="url" id="cfgWorkerUrl" class="field-input" placeholder="https://weisdom-mailer.info-f6c.workers.dev">
+                                <p class="field-help">Pre-connected to your deployed Cloudflare Worker (stores <code>RESEND_API_KEY</code> securely as a Cloudflare Secret).</p>
                             </div>
 
                             <div style="display: flex; gap: 12px; margin-top: 10px;">
@@ -923,7 +923,9 @@
 
                 const cfg = window.WeisdomMailer ? window.WeisdomMailer.getConfig() : {};
                 const st = document.getElementById('statMailerStatus');
-                if (cfg.resend_api_key) {
+                if (cfg.worker_url) {
+                    st.innerHTML = '<span style="color:var(--success);">✓ Worker Connected</span>';
+                } else if (cfg.resend_api_key) {
                     st.innerHTML = '<span style="color:var(--success);">✓ Configured</span>';
                 } else {
                     st.innerHTML = '<span style="color:#dca028;">! Test Mode</span>';
@@ -1057,11 +1059,12 @@
                 if (!window.WeisdomMailer) return;
                 const res = await window.WeisdomMailer.testConnection(email);
                 if (res.simulated) {
-                    alert('Mailer is running in Local Test Mode (No Resend API Key configured yet). Please enter your Resend API Key to send live emails.');
+                    alert('Mailer is running in Local Test Mode (No Resend API Key configured yet). Please add RESEND_API_KEY in Cloudflare Worker Secrets or enter a key here.');
                 } else if (res.success) {
                     alert('Test email successfully sent to ' + email + '!');
                 } else {
-                    alert('Failed to send test email. Please check your Resend API key and verified sender domain.');
+                    const msg = (res.data && (res.data.message || res.data.error)) || 'Please check your Cloudflare RESEND_API_KEY secret and verified sender domain.';
+                    alert('Failed to send test email: ' + msg);
                 }
             });
 
