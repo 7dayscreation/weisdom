@@ -79,6 +79,14 @@
                         <span class="ws-error-msg">Consent is required under DPDP Act 2023 to download brochure.</span>
                     </div>
 
+                    <!-- Cloudflare Turnstile CAPTCHA -->
+                    <div class="ws-turnstile-group" id="group-b-turnstile">
+                        <div class="ws-turnstile-box" id="wsBrochureTurnstile"></div>
+                        <span class="ws-error-msg">Please complete the security check above.</span>
+                    </div>
+
+                    <div class="ws-rate-alert" id="wsBrochureAlert" role="alert"></div>
+
                     <button type="submit" class="ws-btn-submit" id="wsBrochureSubmit">
                         <span class="ws-spinner"></span>
                         <span>Get Instant Brochure</span>
@@ -171,6 +179,14 @@
                         <span class="ws-error-msg">Consent is mandatory under DPDP Act 2023 before scheduling.</span>
                     </div>
 
+                    <!-- Cloudflare Turnstile CAPTCHA -->
+                    <div class="ws-turnstile-group" id="group-v-turnstile">
+                        <div class="ws-turnstile-box" id="wsVisitTurnstile"></div>
+                        <span class="ws-error-msg">Please complete the security check above.</span>
+                    </div>
+
+                    <div class="ws-rate-alert" id="wsVisitAlert" role="alert"></div>
+
                     <button type="submit" class="ws-btn-submit" id="wsVisitSubmit">
                         <span class="ws-spinner"></span>
                         <span>Schedule Visit &amp; Verify Email</span>
@@ -201,8 +217,12 @@
 
                     <div class="ws-otp-meta">
                         <span id="wsOtpTimerText">Resend code in <strong id="wsOtpCountdown">30s</strong></span>
-                        <button type="button" class="ws-otp-resend" id="wsOtpResendBtn" style="display:none;">Resend OTP Code</button>
+                        <div class="ws-resend-turnstile-wrap" id="wsVisitResendWrap" style="display:none;">
+                            <div class="ws-turnstile-box" id="wsVisitResendTurnstile"></div>
+                            <button type="button" class="ws-otp-resend" id="wsOtpResendBtn">Resend OTP Code</button>
+                        </div>
                     </div>
+                    <div class="ws-rate-alert" id="wsOtpAlert" role="alert"></div>
 
                     <div>
                         <button type="button" class="ws-back-link" id="wsOtpBackBtn">
@@ -233,8 +253,86 @@
     // Site Visit Pending State for OTP Step
     let pendingVisitData = null;
     let activeOtpCode = null;
+    let pendingOtpToken = null;
     let otpTimerInterval = null;
     let otpCountdownSeconds = 30;
+
+    // Cloudflare Turnstile State (Per-Surface Explicit Widget Tracking)
+    const TURNSTILE_SITEKEY = (window.WeisdomMailer && window.WeisdomMailer.getConfig().turnstile_sitekey) || '0x4AAAAAAGbG-57PooyF4yee';
+    const turnstileState = {
+        brochure: { id: null, token: '', container: '#wsBrochureTurnstile', action: 'brochure' },
+        visit: { id: null, token: '', container: '#wsVisitTurnstile', action: 'schedule_visit' },
+        resend: { id: null, token: '', container: '#wsVisitResendTurnstile', action: 'resend_otp' }
+    };
+
+    function renderTurnstileSurface(key) {
+        const cfg = turnstileState[key];
+        if (!cfg || !window.turnstile) return;
+        const hostEl = document.querySelector(cfg.container);
+        if (!hostEl) return;
+        if (cfg.id !== null) return;
+
+        cfg.id = window.turnstile.render(cfg.container, {
+            sitekey: TURNSTILE_SITEKEY,
+            action: cfg.action,
+            theme: 'light',
+            callback: function (token) {
+                cfg.token = token || '';
+                if (key === 'brochure') setFieldError('group-b-turnstile', false);
+                if (key === 'visit') setFieldError('group-v-turnstile', false);
+            },
+            'expired-callback': function () {
+                cfg.token = '';
+            },
+            'error-callback': function () {
+                cfg.token = '';
+            }
+        });
+    }
+
+    function resetTurnstileSurface(key) {
+        const cfg = turnstileState[key];
+        if (!cfg) return;
+        cfg.token = '';
+        if (window.turnstile && cfg.id !== null) {
+            try {
+                window.turnstile.reset(cfg.id);
+            } catch (e) {
+                console.warn('Turnstile reset warning:', e);
+            }
+        }
+    }
+
+    function loadTurnstileScript() {
+        if (window.turnstile) {
+            renderTurnstileSurface('brochure');
+            renderTurnstileSurface('visit');
+            return;
+        }
+        if (document.getElementById('ws-turnstile-api')) return;
+        window.onWeisdomTurnstileLoad = function () {
+            renderTurnstileSurface('brochure');
+            renderTurnstileSurface('visit');
+        };
+        const s = document.createElement('script');
+        s.id = 'ws-turnstile-api';
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onWeisdomTurnstileLoad&render=explicit';
+        s.async = true;
+        s.defer = true;
+        document.head.appendChild(s);
+    }
+
+    function showRateAlert(alertId, message) {
+        const el = document.getElementById(alertId);
+        if (!el) return;
+        if (message) {
+            el.textContent = message;
+            el.style.display = 'block';
+        } else {
+            el.textContent = '';
+            el.style.display = 'none';
+        }
+    }
 
     // ── Open / Close Functions ─────────────────────────────────────────────
     function openDrawer(drawerId, preselectedProject) {
@@ -264,6 +362,16 @@
         targetDrawer.classList.add('active');
         targetDrawer.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
+
+        loadTurnstileScript();
+        if (drawerId === 'wsDrawerBrochure') {
+            showRateAlert('wsBrochureAlert', '');
+            renderTurnstileSurface('brochure');
+        } else if (drawerId === 'wsDrawerVisit') {
+            showRateAlert('wsVisitAlert', '');
+            showRateAlert('wsOtpAlert', '');
+            renderTurnstileSurface('visit');
+        }
 
         // Focus first input
         setTimeout(() => {
@@ -317,10 +425,12 @@
 
         const countdownEl = document.getElementById('wsOtpCountdown');
         const timerTextEl = document.getElementById('wsOtpTimerText');
+        const resendWrap = document.getElementById('wsVisitResendWrap');
         const resendBtn = document.getElementById('wsOtpResendBtn');
 
         if (timerTextEl) timerTextEl.style.display = 'inline';
-        if (resendBtn) resendBtn.style.display = 'none';
+        if (resendWrap) resendWrap.style.display = 'none';
+        if (resendBtn) resendBtn.disabled = false;
         if (countdownEl) countdownEl.textContent = `${otpCountdownSeconds}s`;
 
         otpTimerInterval = setInterval(() => {
@@ -330,8 +440,11 @@
             if (otpCountdownSeconds <= 0) {
                 clearInterval(otpTimerInterval);
                 if (timerTextEl) timerTextEl.style.display = 'none';
+                if (resendWrap) {
+                    resendWrap.style.display = 'flex';
+                    renderTurnstileSurface('resend');
+                }
                 if (resendBtn) {
-                    resendBtn.style.display = 'inline';
                     resendBtn.disabled = false;
                 }
             }
@@ -351,6 +464,7 @@
         container.id = 'ws-drawers-container';
         container.innerHTML = createDrawersHTML(rootPrefix);
         document.body.appendChild(container);
+        loadTurnstileScript();
 
         overlay = document.getElementById('wsDrawerOverlay');
         drawerBrochure = document.getElementById('wsDrawerBrochure');
@@ -416,18 +530,21 @@
         if (brochureForm) {
             brochureForm.addEventListener('submit', async function (e) {
                 e.preventDefault();
+                showRateAlert('wsBrochureAlert', '');
 
                 const name = document.getElementById('ws-b-name').value.trim();
                 const email = document.getElementById('ws-b-email').value.trim();
                 const phone = document.getElementById('ws-b-phone').value.trim();
                 const project = document.getElementById('ws-b-project').value;
                 const consentChecked = document.getElementById('ws-b-consent').checked;
+                const turnstileToken = turnstileState.brochure.token;
 
                 let hasError = false;
                 if (!name || name.length < 2) { setFieldError('group-b-name', true); hasError = true; } else { setFieldError('group-b-name', false); }
                 if (!isValidEmail(email)) { setFieldError('group-b-email', true); hasError = true; } else { setFieldError('group-b-email', false); }
                 if (!isValidPhone(phone)) { setFieldError('group-b-phone', true); hasError = true; } else { setFieldError('group-b-phone', false); }
                 if (!consentChecked) { setFieldError('group-b-consent', true); hasError = true; } else { setFieldError('group-b-consent', false); }
+                if (!turnstileToken) { setFieldError('group-b-turnstile', true); hasError = true; } else { setFieldError('group-b-turnstile', false); }
 
                 if (hasError) return;
 
@@ -449,30 +566,30 @@
                     source: window.location.pathname
                 };
 
-                // Save locally for admin ledger
-                saveLeadToLedger(leadPayload);
+                try {
+                    let mailerRes = { success: true, simulated: true };
+                    if (window.WeisdomMailer) {
+                        mailerRes = await window.WeisdomMailer.sendBrochureDownload(leadPayload, absoluteBrochureUrl, turnstileToken);
+                    }
 
-                // Dispatch global event
-                window.dispatchEvent(new CustomEvent('weisdom:lead_submitted', { detail: leadPayload }));
+                    if (!mailerRes.success && !mailerRes.simulated) {
+                        const errMsg = (mailerRes.data && (mailerRes.data.error || mailerRes.data.message)) || 'Unable to process request right now. Please try again.';
+                        showRateAlert('wsBrochureAlert', errMsg);
+                        return;
+                    }
 
-                // Dispatch emails via WeisdomMailer if available
-                if (window.WeisdomMailer) {
-                    window.WeisdomMailer.sendBrochureDownload(leadPayload, absoluteBrochureUrl);
-                }
+                    // Verified! Save locally & trigger PDF download
+                    saveLeadToLedger(leadPayload);
+                    window.dispatchEvent(new CustomEvent('weisdom:lead_submitted', { detail: leadPayload }));
 
-                // Instant download of brochure PDF in visitor's browser
-                const tempLink = document.createElement('a');
-                tempLink.href = pdfUrl;
-                tempLink.download = 'Weisdom-Ample-Living-Brochure.pdf';
-                tempLink.target = '_blank';
-                document.body.appendChild(tempLink);
-                tempLink.click();
-                document.body.removeChild(tempLink);
+                    const tempLink = document.createElement('a');
+                    tempLink.href = pdfUrl;
+                    tempLink.download = 'Weisdom-Ample-Living-Brochure.pdf';
+                    tempLink.target = '_blank';
+                    document.body.appendChild(tempLink);
+                    tempLink.click();
+                    document.body.removeChild(tempLink);
 
-                // Complete state transition to success screen
-                setTimeout(() => {
-                    submitBtn.classList.remove('loading');
-                    submitBtn.disabled = false;
                     brochureForm.style.display = 'none';
                     const success = document.getElementById('wsBrochureSuccess');
                     const desc = document.getElementById('wsBrochureSuccessDesc');
@@ -480,7 +597,11 @@
                         desc.innerHTML = `Thank you <strong>${name}</strong>. Your brochure download has started. A digital copy has also been sent to <strong>${email}</strong>.`;
                     }
                     if (success) success.style.display = 'block';
-                }, 400);
+                } finally {
+                    submitBtn.classList.remove('loading');
+                    submitBtn.disabled = false;
+                    resetTurnstileSurface('brochure');
+                }
             });
         }
 
@@ -489,6 +610,7 @@
         if (visitForm) {
             visitForm.addEventListener('submit', async function (e) {
                 e.preventDefault();
+                showRateAlert('wsVisitAlert', '');
 
                 const name = document.getElementById('ws-v-name').value.trim();
                 const email = document.getElementById('ws-v-email').value.trim();
@@ -498,6 +620,7 @@
                 const time = document.getElementById('ws-v-time').value;
                 const notes = document.getElementById('ws-v-notes').value.trim();
                 const consentChecked = document.getElementById('ws-v-consent').checked;
+                const turnstileToken = turnstileState.visit.token;
 
                 let hasError = false;
                 if (!name || name.length < 2) { setFieldError('group-v-name', true); hasError = true; } else { setFieldError('group-v-name', false); }
@@ -505,6 +628,7 @@
                 if (!isValidPhone(phone)) { setFieldError('group-v-phone', true); hasError = true; } else { setFieldError('group-v-phone', false); }
                 if (!date) { setFieldError('group-v-date', true); hasError = true; } else { setFieldError('group-v-date', false); }
                 if (!consentChecked) { setFieldError('group-v-consent', true); hasError = true; } else { setFieldError('group-v-consent', false); }
+                if (!turnstileToken) { setFieldError('group-v-turnstile', true); hasError = true; } else { setFieldError('group-v-turnstile', false); }
 
                 if (hasError) return;
 
@@ -527,41 +651,54 @@
                     source: window.location.pathname
                 };
 
-                // Generate 6-digit OTP
-                activeOtpCode = generate6DigitOtp();
+                try {
+                    const fallbackOtp = generate6DigitOtp();
+                    let otpRes = { success: true, simulated: true };
 
-                // Dispatch OTP via WeisdomMailer
-                if (window.WeisdomMailer) {
-                    await window.WeisdomMailer.sendOtp(email, name, activeOtpCode);
-                } else {
-                    console.info('[Weisdom OTP Demo Code]:', activeOtpCode);
-                }
+                    if (window.WeisdomMailer) {
+                        otpRes = await window.WeisdomMailer.sendOtp(email, name, fallbackOtp, turnstileToken, false);
+                    }
 
-                // Switch View to Step 2: OTP Screen
-                setTimeout(() => {
-                    submitBtn.classList.remove('loading');
-                    submitBtn.disabled = false;
+                    if (!otpRes.success && !otpRes.simulated) {
+                        const errMsg = (otpRes.data && (otpRes.data.error || otpRes.data.message)) || 'Unable to send verification code. Please try again.';
+                        showRateAlert('wsVisitAlert', errMsg);
+                        return;
+                    }
 
+                    if (otpRes.otpToken) {
+                        pendingOtpToken = otpRes.otpToken;
+                        activeOtpCode = null; // Verified strictly on server Worker
+                    } else {
+                        pendingOtpToken = null;
+                        activeOtpCode = fallbackOtp;
+                    }
+
+                    // Switch View to Step 2: OTP Screen
                     visitForm.style.display = 'none';
                     const otpScreen = document.getElementById('wsVisitOtpStep');
                     const emailDisplay = document.getElementById('wsOtpEmailDisplay');
-                    const otpInput = document.getElementById('ws-v-otp');
+                    const otpInputEl = document.getElementById('ws-v-otp');
                     const otpError = document.getElementById('wsOtpError');
 
+                    showRateAlert('wsOtpAlert', '');
                     if (emailDisplay) emailDisplay.textContent = email;
-                    if (otpInput) {
-                        otpInput.value = '';
-                        otpInput.classList.remove('has-error');
+                    if (otpInputEl) {
+                        otpInputEl.value = '';
+                        otpInputEl.classList.remove('has-error');
                     }
                     if (otpError) otpError.style.display = 'none';
                     if (otpScreen) otpScreen.style.display = 'block';
 
                     startOtpCountdown();
 
-                    if (otpInput) {
-                        setTimeout(() => otpInput.focus(), 150);
+                    if (otpInputEl) {
+                        setTimeout(() => otpInputEl.focus(), 150);
                     }
-                }, 350);
+                } finally {
+                    submitBtn.classList.remove('loading');
+                    submitBtn.disabled = false;
+                    resetTurnstileSurface('visit');
+                }
             });
         }
 
@@ -587,7 +724,20 @@
                 const otpVal = (document.getElementById('ws-v-otp').value || '').trim();
                 const otpError = document.getElementById('wsOtpError');
 
-                if (!otpVal || otpVal.length !== 6 || otpVal !== activeOtpCode) {
+                if (!otpVal || otpVal.length !== 6) {
+                    if (otpError) {
+                        otpError.textContent = 'Please enter the 6-digit verification code sent to your email.';
+                        otpError.style.display = 'block';
+                    }
+                    if (otpInput) {
+                        otpInput.focus();
+                        otpInput.select();
+                    }
+                    return;
+                }
+
+                // In offline simulation mode without Worker otpToken, verify locally
+                if (!pendingOtpToken && otpVal !== activeOtpCode) {
                     if (otpError) {
                         otpError.textContent = 'Invalid verification code. Please check your email or request a new code.';
                         otpError.style.display = 'block';
@@ -599,7 +749,6 @@
                     return;
                 }
 
-                // Code is VALID! Proceed to confirmation
                 otpSubmitBtn.classList.add('loading');
                 otpSubmitBtn.disabled = true;
 
@@ -608,22 +757,29 @@
                     verified_at: new Date().toISOString()
                 });
 
-                // Save verified lead to ledger
-                saveLeadToLedger(confirmedLead);
+                try {
+                    let confirmRes = { success: true, simulated: true };
+                    if (window.WeisdomMailer) {
+                        confirmRes = await window.WeisdomMailer.sendSiteVisitConfirmation(confirmedLead, otpVal, pendingOtpToken);
+                    }
 
-                // Dispatch global lead event
-                window.dispatchEvent(new CustomEvent('weisdom:lead_submitted', { detail: confirmedLead }));
+                    if (!confirmRes.success && !confirmRes.simulated) {
+                        const errMsg = (confirmRes.data && (confirmRes.data.error || confirmRes.data.message)) || 'Invalid verification code. Please check your email.';
+                        if (otpError) {
+                            otpError.textContent = errMsg;
+                            otpError.style.display = 'block';
+                        }
+                        if (otpInput) {
+                            otpInput.focus();
+                            otpInput.select();
+                        }
+                        return;
+                    }
 
-                // Dispatch confirmation emails via WeisdomMailer
-                if (window.WeisdomMailer) {
-                    await window.WeisdomMailer.sendSiteVisitConfirmation(confirmedLead);
-                }
-
-                clearInterval(otpTimerInterval);
-
-                setTimeout(() => {
-                    otpSubmitBtn.classList.remove('loading');
-                    otpSubmitBtn.disabled = false;
+                    // Save verified lead to ledger & dispatch confirmation UI
+                    saveLeadToLedger(confirmedLead);
+                    window.dispatchEvent(new CustomEvent('weisdom:lead_submitted', { detail: confirmedLead }));
+                    clearInterval(otpTimerInterval);
 
                     document.getElementById('wsVisitOtpStep').style.display = 'none';
                     const success = document.getElementById('wsVisitSuccess');
@@ -632,7 +788,10 @@
                         desc.innerHTML = `Thank you <strong>${confirmedLead.name}</strong>. Your visit to <strong>${confirmedLead.project}</strong> has been verified and confirmed for <strong>${confirmedLead.visit_date}</strong> (${confirmedLead.visit_time}). An appointment confirmation and site directions have been sent to <strong>${confirmedLead.email}</strong>.`;
                     }
                     if (success) success.style.display = 'block';
-                }, 400);
+                } finally {
+                    otpSubmitBtn.classList.remove('loading');
+                    otpSubmitBtn.disabled = false;
+                }
             });
         }
 
@@ -641,24 +800,49 @@
         if (resendBtn) {
             resendBtn.addEventListener('click', async function () {
                 if (!pendingVisitData) return;
+                showRateAlert('wsOtpAlert', '');
 
-                resendBtn.disabled = true;
-                activeOtpCode = generate6DigitOtp();
-
-                if (window.WeisdomMailer) {
-                    await window.WeisdomMailer.sendOtp(pendingVisitData.email, pendingVisitData.name, activeOtpCode);
-                } else {
-                    console.info('[Weisdom Resent OTP Code]:', activeOtpCode);
+                const resendToken = turnstileState.resend.token;
+                if (!resendToken) {
+                    showRateAlert('wsOtpAlert', 'Please complete the security check above before resending OTP.');
+                    return;
                 }
 
-                startOtpCountdown();
+                resendBtn.disabled = true;
+                const fallbackOtp = generate6DigitOtp();
 
-                const otpError = document.getElementById('wsOtpError');
-                if (otpError) otpError.style.display = 'none';
+                try {
+                    let otpRes = { success: true, simulated: true };
+                    if (window.WeisdomMailer) {
+                        otpRes = await window.WeisdomMailer.sendOtp(pendingVisitData.email, pendingVisitData.name, fallbackOtp, resendToken, true);
+                    }
 
-                if (otpInput) {
-                    otpInput.value = '';
-                    otpInput.focus();
+                    if (!otpRes.success && !otpRes.simulated) {
+                        const errMsg = (otpRes.data && (otpRes.data.error || otpRes.data.message)) || 'Unable to resend OTP right now.';
+                        showRateAlert('wsOtpAlert', errMsg);
+                        return;
+                    }
+
+                    if (otpRes.otpToken) {
+                        pendingOtpToken = otpRes.otpToken;
+                        activeOtpCode = null;
+                    } else {
+                        pendingOtpToken = null;
+                        activeOtpCode = fallbackOtp;
+                    }
+
+                    startOtpCountdown();
+
+                    const otpError = document.getElementById('wsOtpError');
+                    if (otpError) otpError.style.display = 'none';
+
+                    if (otpInput) {
+                        otpInput.value = '';
+                        otpInput.focus();
+                    }
+                } finally {
+                    resendBtn.disabled = false;
+                    resetTurnstileSurface('resend');
                 }
             });
         }

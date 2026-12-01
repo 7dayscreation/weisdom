@@ -673,6 +673,47 @@
     color: #ffffff;
 }
 
+/* ── Turnstile Widget & Rate-Limit Alert Box ──────────────────────────── */
+.ws-turnstile-group {
+    margin: 0 0 20px 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.ws-turnstile-box {
+    min-height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    overflow: hidden;
+}
+
+.ws-turnstile-group.has-error .ws-error-msg {
+    display: block;
+}
+
+.ws-rate-alert {
+    display: none;
+    background: #fff5f5;
+    border: 1px solid #f1c5c5;
+    color: #b42318;
+    border-radius: 3px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-weight: 500;
+}
+
+.ws-resend-turnstile-wrap {
+    margin: 14px auto 6px auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
 /* ── Responsive Mobile ────────────────────────────────────────────────── */
 @media (max-width: 576px) {
     .ws-drawer {

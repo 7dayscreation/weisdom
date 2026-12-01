@@ -14,6 +14,7 @@
         sender_email: 'Weisdom Design Build <noreply@weisdom.co.in>',
         admin_email: 'info@weisdom.co.in',
         worker_url: 'https://weisdom-mailer.info-f6c.workers.dev',
+        turnstile_sitekey: '0x4AAAAAAGbG-57PooyF4yee',
         crm_webhook_url: ''
     };
 
@@ -266,35 +267,44 @@
     }
 
     // ── Dispatch via Cloudflare Worker or Direct Resend API ───────────────
-    async function dispatchEmail(to, subject, html) {
+    async function postToWorker(payload) {
+        const cfg = getConfig();
+        if (!cfg.worker_url) return null;
+
+        try {
+            const body = Object.assign({ from: cfg.sender_email }, payload);
+            if (cfg.resend_api_key) {
+                body.apiKey = cfg.resend_api_key;
+            }
+            const res = await fetch(cfg.worker_url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json().catch(() => ({}));
+            return {
+                success: res.ok,
+                status: res.status,
+                rateLimited: res.status === 429,
+                turnstileFailed: res.status === 403,
+                invalidOtp: res.status === 400 && (data.code === 'INVALID_OTP' || data.code === 'OTP_EXPIRED'),
+                data
+            };
+        } catch (err) {
+            console.warn('Worker dispatch failed', err);
+            return {
+                success: false,
+                status: 0,
+                networkError: true,
+                data: { error: 'Network error connecting to verification server. Please retry.' }
+            };
+        }
+    }
+
+    async function dispatchEmailDirectFallback(to, subject, html) {
         const cfg = getConfig();
         const toList = Array.isArray(to) ? to : [to];
 
-        // 1. Try Cloudflare Worker mailer if configured
-        if (cfg.worker_url) {
-            try {
-                const payload = {
-                    to: toList,
-                    subject: subject,
-                    html: html,
-                    from: cfg.sender_email
-                };
-                if (cfg.resend_api_key) {
-                    payload.apiKey = cfg.resend_api_key;
-                }
-                const res = await fetch(cfg.worker_url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                const data = await res.json().catch(() => ({}));
-                return { success: res.ok, status: res.status, data };
-            } catch (err) {
-                console.warn('Worker dispatch failed, falling back to direct API', err);
-            }
-        }
-
-        // 2. Direct Resend API call if API key configured
         if (cfg.resend_api_key) {
             try {
                 const res = await fetch('https://api.resend.com/emails', {
@@ -311,16 +321,20 @@
                     })
                 });
                 const data = await res.json().catch(() => ({}));
-                return { success: res.ok, data };
+                return { success: res.ok, status: res.status, data };
             } catch (err) {
                 console.error('Direct Resend API call error', err);
                 return { success: false, error: err };
             }
         }
 
-        // 3. Fallback / Dev Simulator (When no key is configured yet)
         console.info(`%c[WeisdomMailer DEV]%c Simulated Email Dispatched\nTo: ${toList.join(', ')}\nSubject: ${subject}`, 'background:#111115;color:#f0c36d;font-weight:bold;padding:2px 6px;', 'color:#333;');
         return { success: true, simulated: true };
+    }
+
+    function formatWorkerError(res) {
+        if (!res || !res.data) return 'Email service temporarily unavailable.';
+        return res.data.error || res.data.message || 'Verification failed.';
     }
 
     // ── CRM Webhook Forwarder ──────────────────────────────────────────────
@@ -363,58 +377,107 @@
         saveConfig,
         showToast,
 
-        // 1. Send OTP to Visitor for Site Visit
-        async sendOtp(email, name, otp) {
-            const subject = `Your Weisdom Site Visit Verification Code: ${otp}`;
-            const html = renderOtpEmail(otp, name);
-            const res = await dispatchEmail(email, subject, html);
+        // 1. Send OTP to Visitor for Site Visit (Turnstile + IP Rate-Limited on Worker)
+        async sendOtp(email, name, otpFallback, turnstileToken, isResend) {
+            const cfg = getConfig();
+            let res;
+
+            if (cfg.worker_url) {
+                res = await postToWorker({
+                    kind: isResend ? 'otp_resend' : 'otp',
+                    to: email,
+                    htmlTemplate: renderOtpEmail('{{OTP}}', name),
+                    turnstileToken: turnstileToken || ''
+                });
+            } else {
+                const subject = `Your Weisdom Site Visit Verification Code: ${otpFallback}`;
+                res = await dispatchEmailDirectFallback(email, subject, renderOtpEmail(otpFallback, name));
+            }
+
             if (res.simulated) {
-                showToast(`<strong>TEST MODE OTP:</strong> Your verification code is <strong>${otp}</strong> (Enter to verify).`, 9000);
+                showToast(`<strong>TEST MODE OTP:</strong> Your verification code is <strong>${otpFallback}</strong> (Enter to verify).`, 9000);
             } else if (res.success) {
                 showToast(`Verification code dispatched to <strong>${email}</strong>. Check your inbox.`, 5000);
             } else {
-                const errMsg = (res.data && (res.data.message || res.data.error)) || 'Email service unavailable.';
-                showToast(`Could not send OTP email (${errMsg}).`, 7000);
+                showToast(formatWorkerError(res), 7500);
             }
             return res;
         },
 
-        // 2. Handle Brochure Download Submission
-        async sendBrochureDownload(lead, brochureUrl) {
+        // 2. Handle Brochure Download Submission (Single Combined Worker Call)
+        async sendBrochureDownload(lead, brochureUrl, turnstileToken) {
             const cfg = getConfig();
-            // Send to visitor
             const visitorHtml = renderBrochureVisitorEmail(lead, brochureUrl);
-            const p1 = dispatchEmail(lead.email, `Your Weisdom ${lead.project} Brochure & Architectural Layouts`, visitorHtml);
-            
-            // Send to admin
+            const visitorSubject = `Your Weisdom ${lead.project} Brochure & Architectural Layouts`;
             const adminHtml = renderBrochureAdminEmail(lead);
-            const p2 = dispatchEmail(cfg.admin_email, `[New Brochure Download] ${lead.name} — ${lead.project}`, adminHtml);
+            const adminSubject = `[New Brochure Download] ${lead.name} — ${lead.project}`;
 
-            // Forward to CRM
-            forwardToCrm(lead);
+            let res;
+            if (cfg.worker_url) {
+                res = await postToWorker({
+                    kind: 'brochure',
+                    visitorEmail: lead.email,
+                    visitorSubject,
+                    visitorHtml,
+                    adminEmail: cfg.admin_email,
+                    adminSubject,
+                    adminHtml,
+                    turnstileToken: turnstileToken || ''
+                });
+            } else {
+                const [r1] = await Promise.all([
+                    dispatchEmailDirectFallback(lead.email, visitorSubject, visitorHtml),
+                    dispatchEmailDirectFallback(cfg.admin_email, adminSubject, adminHtml)
+                ]);
+                res = r1;
+            }
 
-            return Promise.all([p1, p2]);
+            if (res.success || res.simulated) {
+                forwardToCrm(lead);
+            } else {
+                showToast(formatWorkerError(res), 7500);
+            }
+            return res;
         },
 
-        // 3. Handle Confirmed Site Visit Submission
-        async sendSiteVisitConfirmation(lead) {
+        // 3. Handle Confirmed Site Visit Submission (Server-Verified OTP Proof)
+        async sendSiteVisitConfirmation(lead, otpEntered, otpToken) {
             const cfg = getConfig();
-            // Send to visitor
             const visitorHtml = renderVisitConfirmationEmail(lead);
-            const p1 = dispatchEmail(lead.email, `Site Visit Confirmed: ${lead.project} on ${lead.visit_date}`, visitorHtml);
-
-            // Send to admin
+            const visitorSubject = `Site Visit Confirmed: ${lead.project} on ${lead.visit_date}`;
             const adminHtml = renderVisitAdminEmail(lead);
-            const p2 = dispatchEmail(cfg.admin_email, `[Confirmed Site Visit] ${lead.name} — ${lead.visit_date} (${lead.visit_time})`, adminHtml);
+            const adminSubject = `[Confirmed Site Visit] ${lead.name} — ${lead.visit_date} (${lead.visit_time})`;
 
-            // Forward to CRM
-            forwardToCrm(lead);
+            let res;
+            if (cfg.worker_url) {
+                res = await postToWorker({
+                    kind: 'visit_confirm',
+                    otpEntered,
+                    otpToken,
+                    visitorEmail: lead.email,
+                    visitorSubject,
+                    visitorHtml,
+                    adminEmail: cfg.admin_email,
+                    adminSubject,
+                    adminHtml
+                });
+            } else {
+                const [r1] = await Promise.all([
+                    dispatchEmailDirectFallback(lead.email, visitorSubject, visitorHtml),
+                    dispatchEmailDirectFallback(cfg.admin_email, adminSubject, adminHtml)
+                ]);
+                res = r1;
+            }
 
-            return Promise.all([p1, p2]);
+            if (res.success || res.simulated) {
+                forwardToCrm(lead);
+            }
+            return res;
         },
 
         // 4. Test Resend Connection from Admin Panel
-        async testConnection(testEmail) {
+        async testConnection(testEmail, turnstileToken) {
+            const cfg = getConfig();
             const subject = 'Weisdom Design Build — Mailer Integration Test';
             const html = `
             <div style="font-family:sans-serif;padding:20px;color:#111;">
@@ -422,7 +485,16 @@
               <p>Your Resend API connection and sender settings are working perfectly.</p>
               <p>Timestamp: ${new Date().toLocaleString()}</p>
             </div>`;
-            return dispatchEmail(testEmail, subject, html);
+            if (cfg.worker_url) {
+                return postToWorker({
+                    kind: 'admin_test',
+                    to: testEmail,
+                    subject,
+                    html,
+                    turnstileToken: turnstileToken || ''
+                });
+            }
+            return dispatchEmailDirectFallback(testEmail, subject, html);
         }
     };
 

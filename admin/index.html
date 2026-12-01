@@ -752,6 +752,11 @@
                                 <p class="field-help">Pre-connected to your deployed Cloudflare Worker (stores <code>RESEND_API_KEY</code> securely as a Cloudflare Secret).</p>
                             </div>
 
+                            <div class="field-group">
+                                <label class="field-label">Security Verification (Required for Test Email)</label>
+                                <div id="wsAdminTurnstile"></div>
+                            </div>
+
                             <div style="display: flex; gap: 12px; margin-top: 10px;">
                                 <button type="submit" class="btn-action btn-action-primary">Save Configuration</button>
                                 <button type="button" class="btn-action" id="btnTestEmail">Send Test Email</button>
@@ -1053,18 +1058,44 @@
                 updateStats();
             });
 
+            let adminTurnstileWidgetId = null;
+            let adminTurnstileToken = '';
+            window.onAdminTurnstileLoad = function () {
+                if (!window.turnstile || adminTurnstileWidgetId !== null) return;
+                const sitekey = (window.WeisdomMailer && window.WeisdomMailer.getConfig().turnstile_sitekey) || '0x4AAAAAAGbG-57PooyF4yee';
+                adminTurnstileWidgetId = window.turnstile.render('#wsAdminTurnstile', {
+                    sitekey: sitekey,
+                    action: 'admin_test',
+                    theme: 'light',
+                    callback: function (tok) { adminTurnstileToken = tok || ''; },
+                    'expired-callback': function () { adminTurnstileToken = ''; },
+                    'error-callback': function () { adminTurnstileToken = ''; }
+                });
+            };
+
             document.getElementById('btnTestEmail').addEventListener('click', async () => {
+                if (!adminTurnstileToken) {
+                    alert('Please complete the Cloudflare Turnstile security check before sending a test email.');
+                    return;
+                }
                 const email = prompt('Enter recipient email for Resend connection test:', document.getElementById('cfgAdminEmail').value);
                 if (!email) return;
                 if (!window.WeisdomMailer) return;
-                const res = await window.WeisdomMailer.testConnection(email);
-                if (res.simulated) {
-                    alert('Mailer is running in Local Test Mode (No Resend API Key configured yet). Please add RESEND_API_KEY in Cloudflare Worker Secrets or enter a key here.');
-                } else if (res.success) {
-                    alert('Test email successfully sent to ' + email + '!');
-                } else {
-                    const msg = (res.data && (res.data.message || res.data.error)) || 'Please check your Cloudflare RESEND_API_KEY secret and verified sender domain.';
-                    alert('Failed to send test email: ' + msg);
+                try {
+                    const res = await window.WeisdomMailer.testConnection(email, adminTurnstileToken);
+                    if (res.simulated) {
+                        alert('Mailer is running in Local Test Mode (No Resend API Key configured yet). Please add RESEND_API_KEY in Cloudflare Worker Secrets or enter a key here.');
+                    } else if (res.success) {
+                        alert('Test email successfully sent to ' + email + '!');
+                    } else {
+                        const msg = (res.data && (res.data.message || res.data.error)) || 'Please check your Cloudflare RESEND_API_KEY secret and verified sender domain.';
+                        alert('Failed to send test email: ' + msg);
+                    }
+                } finally {
+                    adminTurnstileToken = '';
+                    if (window.turnstile && adminTurnstileWidgetId !== null) {
+                        window.turnstile.reset(adminTurnstileWidgetId);
+                    }
                 }
             });
 
@@ -1115,6 +1146,7 @@
 
         })();
     </script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onAdminTurnstileLoad&render=explicit" async defer></script>
 </body>
 </html>
 

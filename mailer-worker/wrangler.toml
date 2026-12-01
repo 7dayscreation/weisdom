@@ -2,6 +2,17 @@ name = "weisdom-mailer"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
+[[durable_objects.bindings]]
+name = "IP_RATE_LIMITER"
+class_name = "IpRateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["IpRateLimiter"]
+
+[vars]
+TURNSTILE_HOSTNAMES = "weisdom.co.in,www.weisdom.co.in,7dayscreation.github.io"
+
 [observability]
 enabled = true
 
