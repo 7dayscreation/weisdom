@@ -41,14 +41,6 @@
         <priority>0.85</priority>
     </url>
 
-    <!-- Ampleton -->
-    <url>
-        <loc>https://weisdom.co.in/ampleton/</loc>
-        <lastmod>2026-11-12</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>0.95</priority>
-    </url>
-
     <!-- Privacy Policy -->
     <url>
         <loc>https://weisdom.co.in/privacy-policy/</loc>

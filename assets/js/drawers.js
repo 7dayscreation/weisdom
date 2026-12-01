@@ -65,7 +65,6 @@
                         <label class="ws-label" for="ws-b-project">Select Project <span class="required">*</span></label>
                         <select id="ws-b-project" class="ws-select" required>
                             <option value="Ample Living" selected>Ample Living — Kudasan, Gandhinagar (Active)</option>
-                            <option value="Ampleton">Ampleton — Commercial & Living (Coming Soon)</option>
                         </select>
                     </div>
 
@@ -138,7 +137,6 @@
                         <label class="ws-label" for="ws-v-project">Select Project <span class="required">*</span></label>
                         <select id="ws-v-project" class="ws-select" required>
                             <option value="Ample Living" selected>Ample Living — Kudasan Highway, Gandhinagar</option>
-                            <option value="Ampleton">Ampleton — Commercial & Living (Upcoming)</option>
                         </select>
                     </div>
 
