@@ -28,4 +28,12 @@ _php_backup.zip
 # Scratch scripts
 scratch/
 
+# Cloudflare Wrangler Cache & Local Secrets
+node_modules/.cache/
+.wrangler/
+**/.wrangler/
+.dev.vars
+**/.dev.vars
+.env
+
 
