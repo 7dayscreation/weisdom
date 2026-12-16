@@ -30,7 +30,7 @@ function buildCorsHeaders(origin) {
     return {
         "Access-Control-Allow-Origin": origin && isAllowedOrigin(origin) ? origin : "https://weisdom.co.in",
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Admin-Pin",
         "Vary": "Origin"
     };
 }
@@ -146,6 +146,134 @@ export class IpRateLimiter extends DurableObject {
             retryAfterSeconds: 0
         };
     }
+}
+
+// ── Durable Object: Central SQLite Lead Store (Exhibition + Website Leads) ─
+export class LeadStore extends DurableObject {
+    constructor(ctx, env) {
+        super(ctx, env);
+        ctx.blockConcurrencyWhile(async () => {
+            this.ctx.storage.sql.exec(`
+                CREATE TABLE IF NOT EXISTS leads (
+                    id TEXT PRIMARY KEY,
+                    type TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    phone TEXT NOT NULL,
+                    email TEXT DEFAULT '',
+                    project TEXT NOT NULL DEFAULT 'Ample Living',
+                    unit_interest TEXT DEFAULT '',
+                    visit_date TEXT DEFAULT '',
+                    visit_time TEXT DEFAULT '',
+                    notes TEXT DEFAULT '',
+                    dpdp_consent INTEGER NOT NULL DEFAULT 1,
+                    dpdp_timestamp TEXT NOT NULL,
+                    otp_verified INTEGER NOT NULL DEFAULT 0,
+                    source TEXT DEFAULT '',
+                    created_at TEXT NOT NULL
+                )
+            `);
+        });
+    }
+
+    async addLead(lead) {
+        const now = new Date().toISOString();
+        const id = lead.id || `lead_${crypto.randomUUID().slice(0, 12)}`;
+        const createdAt = lead.created_at || now;
+        const dpdpTs = lead.dpdp_timestamp || now;
+
+        this.ctx.storage.sql.exec(
+            `INSERT INTO leads (
+                id, type, name, phone, email, project, unit_interest,
+                visit_date, visit_time, notes, dpdp_consent, dpdp_timestamp,
+                otp_verified, source, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                name = excluded.name,
+                phone = excluded.phone,
+                email = excluded.email,
+                project = excluded.project,
+                unit_interest = excluded.unit_interest,
+                visit_date = excluded.visit_date,
+                visit_time = excluded.visit_time,
+                notes = excluded.notes,
+                otp_verified = excluded.otp_verified`,
+            String(id).slice(0, 64),
+            String(lead.type || "expo_lead").slice(0, 32),
+            String(lead.name || "").trim().slice(0, 120),
+            String(lead.phone || "").trim().slice(0, 24),
+            String(lead.email || "").trim().slice(0, 160),
+            String(lead.project || "Ample Living").trim().slice(0, 80),
+            String(lead.unit_interest || "").trim().slice(0, 80),
+            String(lead.visit_date || "").trim().slice(0, 32),
+            String(lead.visit_time || "").trim().slice(0, 48),
+            String(lead.notes || "").trim().slice(0, 600),
+            lead.dpdp_consent ? 1 : 0,
+            String(dpdpTs).slice(0, 48),
+            lead.otp_verified ? 1 : 0,
+            String(lead.source || "").trim().slice(0, 120),
+            String(createdAt).slice(0, 48)
+        );
+
+        return {
+            id,
+            type: lead.type || "expo_lead",
+            name: String(lead.name || "").trim().slice(0, 120),
+            phone: String(lead.phone || "").trim().slice(0, 24),
+            email: String(lead.email || "").trim().slice(0, 160),
+            project: String(lead.project || "Ample Living").trim().slice(0, 80),
+            unit_interest: String(lead.unit_interest || "").trim().slice(0, 80),
+            visit_date: String(lead.visit_date || "").trim().slice(0, 32),
+            visit_time: String(lead.visit_time || "").trim().slice(0, 48),
+            notes: String(lead.notes || "").trim().slice(0, 600),
+            dpdp_consent: Boolean(lead.dpdp_consent),
+            dpdp_timestamp: dpdpTs,
+            otp_verified: Boolean(lead.otp_verified),
+            source: String(lead.source || "").trim().slice(0, 120),
+            created_at: createdAt
+        };
+    }
+
+    async listLeads(limit = 1000) {
+        const safeLimit = Math.min(Math.max(1, Number(limit) || 1000), 2000);
+        const rows = this.ctx.storage.sql
+            .exec("SELECT * FROM leads ORDER BY created_at DESC LIMIT ?", safeLimit)
+            .toArray();
+        return rows.map((r) => ({
+            ...r,
+            dpdp_consent: Boolean(r.dpdp_consent),
+            otp_verified: Boolean(r.otp_verified)
+        }));
+    }
+
+    async deleteLead(id) {
+        this.ctx.storage.sql.exec("DELETE FROM leads WHERE id = ?", String(id || ""));
+        return { deleted: true };
+    }
+
+    async clearLeads(typeFilter) {
+        if (typeFilter && typeFilter !== "all") {
+            this.ctx.storage.sql.exec("DELETE FROM leads WHERE type = ?", String(typeFilter));
+        } else {
+            this.ctx.storage.sql.exec("DELETE FROM leads");
+        }
+        return { cleared: true };
+    }
+}
+
+async function timingSafeEquals(input, secret) {
+    if (typeof input !== "string" || typeof secret !== "string" || !secret) return false;
+    const enc = new TextEncoder();
+    const [hA, hB] = await Promise.all([
+        crypto.subtle.digest("SHA-256", enc.encode(input)),
+        crypto.subtle.digest("SHA-256", enc.encode(secret))
+    ]);
+    const a = new Uint8Array(hA);
+    const b = new Uint8Array(hB);
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) {
+        diff |= a[i] ^ b[i];
+    }
+    return diff === 0;
 }
 
 // ── Cryptographic OTP & HMAC Helpers ────────────────────────────────────────
@@ -311,7 +439,7 @@ function buildRateLimitResponse(retryAfterSeconds, origin) {
 
 // ── Main Fetch Handler ──────────────────────────────────────────────────────
 export default {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
         const origin = request.headers.get("Origin");
 
         if (!isAllowedOrigin(origin)) {
@@ -331,6 +459,8 @@ export default {
                     secretConfigured: Boolean(env.RESEND_API_KEY && env.RESEND_API_KEY.trim()),
                     turnstileConfigured: Boolean(env.TURNSTILE_SECRET && env.TURNSTILE_SECRET.trim()),
                     rateLimiterReady: Boolean(env.IP_RATE_LIMITER),
+                    leadStoreReady: Boolean(env.LEAD_STORE),
+                    adminPinConfigured: Boolean(env.ADMIN_PIN && env.ADMIN_PIN.trim()),
                     rateLimitPolicy: { maxAttempts: MAX_ATTEMPTS, blockMinutes: 30 }
                 },
                 200,
@@ -344,6 +474,82 @@ export default {
 
         try {
             const data = await request.json();
+
+            // ── 0. Property Exhibition Lead Submission (No Email, No Booth IP Block) ──
+            if (data.kind === "expo_lead") {
+                if (!env.LEAD_STORE) {
+                    return jsonResponse({ error: "Lead storage is not configured" }, 500, origin);
+                }
+                // Silent drop for honeypot bots
+                if (data.website && String(data.website).trim() !== "") {
+                    return jsonResponse({ ok: true, id: "ignored" }, 200, origin);
+                }
+                const cleanName = String(data.name || "").trim();
+                const cleanPhone = String(data.phone || "").trim();
+                const phoneDigits = cleanPhone.replace(/[^0-9]/g, "");
+                const cleanEmail = String(data.email || "").trim();
+
+                if (cleanName.length < 2) {
+                    return jsonResponse({ error: "Please enter a valid full name." }, 400, origin);
+                }
+                if (phoneDigits.length < 10 || phoneDigits.length > 13) {
+                    return jsonResponse({ error: "Please enter a valid 10-digit mobile number." }, 400, origin);
+                }
+                if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+                    return jsonResponse({ error: "Please enter a valid email address." }, 400, origin);
+                }
+                if (!data.dpdp_consent) {
+                    return jsonResponse({ error: "Consent under DPDP Act 2023 is required." }, 400, origin);
+                }
+
+                const leadStore = env.LEAD_STORE.getByName("global-leads");
+                const saved = await leadStore.addLead({
+                    id: data.id,
+                    type: "expo_lead",
+                    name: cleanName,
+                    phone: cleanPhone,
+                    email: cleanEmail,
+                    project: data.project || "Ample Living",
+                    unit_interest: data.unit_interest || "",
+                    notes: data.notes || "",
+                    dpdp_consent: true,
+                    dpdp_timestamp: data.dpdp_timestamp || new Date().toISOString(),
+                    otp_verified: false,
+                    source: data.source || "/expo/"
+                });
+
+                console.log(JSON.stringify({ event: "expo_lead_saved", id: saved.id }));
+                return jsonResponse({ ok: true, lead: saved }, 200, origin);
+            }
+
+            // ── 0B. Admin Console Lead Queries (PIN Authenticated) ─────────────
+            if (data.kind === "admin_list_leads" || data.kind === "admin_delete_lead" || data.kind === "admin_clear_leads") {
+                if (!env.LEAD_STORE) {
+                    return jsonResponse({ error: "Lead storage is not configured" }, 500, origin);
+                }
+                const providedPin = (request.headers.get("X-Admin-Pin") || data.adminPin || "").trim();
+                const expectedPin = (env.ADMIN_PIN || "").trim();
+                const authorized = await timingSafeEquals(providedPin, expectedPin);
+                if (!authorized) {
+                    return jsonResponse({ error: "Unauthorized admin PIN", code: "UNAUTHORIZED" }, 401, origin);
+                }
+
+                const leadStore = env.LEAD_STORE.getByName("global-leads");
+                if (data.kind === "admin_list_leads") {
+                    const leads = await leadStore.listLeads(data.limit);
+                    return jsonResponse({ ok: true, leads }, 200, origin);
+                }
+                if (data.kind === "admin_delete_lead") {
+                    if (!data.id) return jsonResponse({ error: "Missing lead id" }, 400, origin);
+                    await leadStore.deleteLead(data.id);
+                    return jsonResponse({ ok: true }, 200, origin);
+                }
+                if (data.kind === "admin_clear_leads") {
+                    await leadStore.clearLeads(data.typeFilter || "all");
+                    return jsonResponse({ ok: true }, 200, origin);
+                }
+            }
+
             const apiKey = (env.RESEND_API_KEY && env.RESEND_API_KEY.trim()) || data.apiKey;
             if (!apiKey) {
                 return jsonResponse(
@@ -397,6 +603,10 @@ export default {
                 }
                 const results = await Promise.all(sends);
                 const primary = results[0];
+                if (primary.ok && env.LEAD_STORE && data.lead) {
+                    const leadStore = env.LEAD_STORE.getByName("global-leads");
+                    ctx.waitUntil(leadStore.addLead({ ...data.lead, type: "site_visit", otp_verified: true }));
+                }
                 console.log(JSON.stringify({ event: "visit_confirm_dispatch", ok: primary.ok, status: primary.status }));
                 return jsonResponse(primary.data, primary.status, origin);
             }
@@ -500,6 +710,10 @@ export default {
                 }
                 const results = await Promise.all(sends);
                 const primary = results[0];
+                if (primary.ok && env.LEAD_STORE && data.lead) {
+                    const leadStore = env.LEAD_STORE.getByName("global-leads");
+                    ctx.waitUntil(leadStore.addLead({ ...data.lead, type: "brochure_download" }));
+                }
                 console.log(
                     JSON.stringify({
                         event: "brochure_dispatch",

@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Property Exhibition Visitor Enquiry | Weisdom Design Build</title>
+    <meta name="description" content="Register your interest at the Weisdom Design Build property exhibition desk for Ample Living, Kudasan Highway, Gandhinagar.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="shortcut icon" href="../assets/images/favicon.png" type="image/png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.typekit.net/oyq7qxo.css">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-page: #f5f5f7;
+            --surface: #ffffff;
+            --surface-soft: #fafafb;
+            --border: #e0e0e6;
+            --border-input: #cfcdd8;
+            --ink: #111115;
+            --ink-muted: #5a5a68;
+            --ink-soft: #757582;
+            --error: #b42318;
+            --error-bg: #fff5f5;
+            --error-border: #efc0c0;
+            --success: #166534;
+            --success-bg: #f2fbf5;
+            --focus-ring: #111115;
+            --target-size: 44px;
+            --radius: 4px;
+        }
+
+        @media (pointer: coarse) {
+            :root {
+                --target-size: 48px;
+            }
+        }
+
+        html {
+            scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-page);
+            color: var(--ink);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16px;
+            line-height: 1.55;
+            overflow-wrap: break-word;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+            padding-left: env(safe-area-inset-left, 0px);
+            padding-right: env(safe-area-inset-right, 0px);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Top Header Bar ───────────────────────────────────────────── */
+        .expo-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 20px;
+        }
+
+        .expo-header-inner {
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .expo-brand-link {
+            display: inline-flex;
+            align-items: center;
+            min-height: var(--target-size);
+            text-decoration: none;
+        }
+
+        .expo-brand-logo {
+            height: 28px;
+            width: auto;
+            max-inline-size: 100%;
+            display: block;
+        }
+
+        .expo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+        }
+
+        /* ── Main Container & Form Card ───────────────────────────────── */
+        .expo-main {
+            flex: 1;
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 24px 16px 32px 16px;
+        }
+
+        @media (min-width: 640px) {
+            .expo-main {
+                padding: 36px 24px 48px 24px;
+            }
+        }
+
+        .expo-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px 20px;
+        }
+
+        @media (min-width: 640px) {
+            .expo-card {
+                padding: 38px 40px;
+            }
+        }
+
+        .expo-kicker {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            margin-bottom: 6px;
+        }
+
+        .expo-heading {
+            margin: 0 0 8px 0;
+            font-family: 'futura-pt', 'Inter', sans-serif;
+            font-size: clamp(1.5rem, 3vw, 1.95rem);
+            font-weight: 500;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+            color: var(--ink);
+            text-wrap: balance;
+        }
+
+        .expo-sub {
+            margin: 0 0 24px 0;
+            font-size: 14.5px;
+            color: var(--ink-muted);
+            text-wrap: pretty;
+        }
+
+        .expo-project-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            padding: 12px 16px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 24px;
+            font-size: 13px;
+            color: var(--ink-muted);
+        }
+
+        .expo-project-strip strong {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        /* ── Form Controls (Accessible, Touch-First, 16px+ Anti-Zoom) ─── */
+        .expo-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+        }
+
+        .field-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #2f2f38;
+            line-height: 1.3;
+        }
+
+        .req {
+            color: var(--error);
+            margin-inline-start: 2px;
+        }
+
+        .opt {
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--ink-soft);
+            font-size: 12px;
+        }
+
+        .field-hint {
+            font-size: 12.5px;
+            color: var(--ink-soft);
+            margin: 0;
+            line-height: 1.35;
+        }
+
+        .field-input,
+        .field-textarea {
+            width: 100%;
+            font: inherit;
+            font-size: max(1rem, 1em);
+            min-block-size: max(48px, var(--target-size));
+            padding: 11px 14px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-input);
+            border-radius: var(--radius);
+            color: var(--ink);
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .field-textarea {
+            min-block-size: 92px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .field-input::placeholder,
+        .field-textarea::placeholder {
+            color: #8c8c99;
+        }
+
+        .field-input:focus-visible,
+        .field-textarea:focus-visible,
+        .radio-card input:focus-visible + .radio-card-box,
+        .consent-label input:focus-visible,
+        .expo-btn:focus-visible {
+            outline: 2px solid var(--focus-ring);
+            outline-offset: 2px;
+        }
+
+        .field-input:focus,
+        .field-textarea:focus {
+            border-color: var(--ink);
+            background: var(--surface);
+        }
+
+        /* Validate only after interaction via :user-invalid + fallback */
+        :is(.field-input, .field-textarea):is(:user-invalid, .user-invalid-fallback) {
+            border-color: var(--error);
+            background: var(--error-bg);
+        }
+
+        .error-msg {
+            display: none;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--error);
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        :is(.field-input, .field-textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg,
+        .field.has-custom-error .error-msg {
+            display: block;
+        }
+
+        /* ── Unit Interest Radio Cards (2-5 options matrix) ───────────── */
+        .unit-fieldset {
+            border: 0;
+            padding: 0;
+            margin: 0;
+        }
+
+        .unit-legend {
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #2f2f38;
+            padding: 0;
+            margin-bottom: 8px;
+        }
+
+        .unit-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        @media (min-width: 640px) {
+            .unit-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .radio-card {
+            position: relative;
+            display: block;
+            cursor: pointer;
+        }
+
+        .radio-card input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+            margin: 0;
+        }
+
+        .radio-card-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-block-size: max(48px, var(--target-size));
+            padding: 10px 12px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-input);
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ink);
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .radio-card input:checked + .radio-card-box {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* ── DPDP Consent Checkbox ────────────────────────────────────── */
+        .consent-box {
+            padding: 14px 16px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+
+        .consent-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            min-block-size: var(--target-size);
+            cursor: pointer;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #3f3f48;
+            padding: 4px 0;
+        }
+
+        .consent-label input[type="checkbox"] {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            margin: 2px 0 0 0;
+            accent-color: var(--ink);
+            cursor: pointer;
+        }
+
+        .consent-label a {
+            color: var(--ink);
+            font-weight: 600;
+            text-decoration: underline;
+            overflow-wrap: anywhere;
+        }
+
+        .consent-box:has(input:is(:user-invalid, .user-invalid-fallback)) {
+            border-color: var(--error);
+            background: var(--error-bg);
+        }
+
+        .consent-box:has(input:is(:user-invalid, .user-invalid-fallback)) .error-msg {
+            display: block;
+            margin-top: 8px;
+        }
+
+        /* ── Form Alert Banner ────────────────────────────────────────── */
+        .form-alert {
+            display: none;
+            padding: 12px 14px;
+            border-radius: var(--radius);
+            background: var(--error-bg);
+            border: 1px solid var(--error-border);
+            color: var(--error);
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+
+        /* ── Submit & Action Buttons ──────────────────────────────────── */
+        .expo-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            min-block-size: 52px;
+            padding: 14px 24px;
+            background: var(--ink);
+            color: #ffffff;
+            border: 1px solid var(--ink);
+            border-radius: var(--radius);
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        .expo-btn:hover:not(:disabled) {
+            background: #2b2b34;
+        }
+
+        .expo-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .expo-btn-outline {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--border-input);
+        }
+
+        .expo-btn-outline:hover {
+            background: var(--surface-soft);
+            border-color: var(--ink);
+        }
+
+        .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .expo-btn.loading .spinner {
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ── Success State ────────────────────────────────────────────── */
+        .expo-success {
+            display: none;
+            text-align: center;
+            padding: 20px 6px 8px 6px;
+        }
+
+        .success-mark {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 18px auto;
+            border-radius: 50%;
+            background: var(--success-bg);
+            border: 1px solid #bbf7d0;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 600;
+        }
+
+        .success-title {
+            margin: 0 0 8px 0;
+            font-family: 'futura-pt', 'Inter', sans-serif;
+            font-size: 26px;
+            font-weight: 500;
+            color: var(--ink);
+            text-wrap: balance;
+        }
+
+        .success-desc {
+            margin: 0 auto 24px auto;
+            max-width: 460px;
+            font-size: 14.5px;
+            color: var(--ink-muted);
+            text-wrap: pretty;
+        }
+
+        .success-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 360px;
+            margin: 0 auto;
+        }
+
+        /* ── Honeypot & Screen-Reader Helpers ─────────────────────────── */
+        .hp-trap {
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .visually-hidden:where(:not(:focus-within, :active)) {
+            position: absolute !important;
+            clip-path: inset(50%) !important;
+            overflow: hidden !important;
+            width: 1px !important;
+            height: 1px !important;
+            margin: -1px !important;
+            padding: 0 !important;
+            border: 0 !important;
+            white-space: nowrap !important;
+        }
+
+        .expo-footer {
+            max-width: 720px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 8px 20px 0 20px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--ink-soft);
+        }
+
+        .expo-footer a {
+            color: var(--ink-muted);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="expo-header">
+        <div class="expo-header-inner">
+            <a href="../" class="expo-brand-link" aria-label="Weisdom Design Build Home">
+                <img src="../assets/images/logo-dark.png" alt="Weisdom Design Build" class="expo-brand-logo">
+            </a>
+            <span class="expo-badge">Property Exhibition Desk</span>
+        </div>
+    </header>
+
+    <main class="expo-main">
+        <section class="expo-card" aria-labelledby="expoHeading">
+            <div id="expoFormWrap">
+                <span class="expo-kicker">Visitor Registration</span>
+                <h1 class="expo-heading" id="expoHeading">Register Your Interest</h1>
+                <p class="expo-sub">Share your contact details for priority consultation, floor plan briefings, and personalized site visits.</p>
+
+                <div class="expo-project-strip">
+                    <span>Project: <strong>Ample Living</strong></span>
+                    <span>Configurations: <strong>4 &amp; 5 BHK, Duplex</strong></span>
+                    <span>Location: <strong>Kudasan Highway, Gandhinagar</strong></span>
+                </div>
+
+                <form id="expoForm" class="expo-form" action="https://weisdom-mailer.info-f6c.workers.dev" method="POST" aria-labelledby="expoHeading" novalidate>
+                    <!-- Honeypot Spam Guard (Invisible & Excluded from Tab/Assistive Tree) -->
+                    <input type="text" name="website" id="expo-website" class="hp-trap" tabindex="-1" aria-hidden="true" autocomplete="off">
+
+                    <div class="field">
+                        <label class="field-label" for="expo-name">Full Name <span class="req" aria-hidden="true">*</span></label>
+                        <input
+                            type="text"
+                            id="expo-name"
+                            name="name"
+                            class="field-input"
+                            placeholder="Enter visitor full name"
+                            autocomplete="name"
+                            enterkeyhint="next"
+                            minlength="2"
+                            maxlength="120"
+                            data-error="err-expo-name"
+                            required
+                        >
+                        <div id="err-expo-name" class="error-msg">
+                            <span role="img" aria-label="Error">⚠</span> Please enter full name (at least 2 characters).
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label" for="expo-phone">Mobile Number <span class="req" aria-hidden="true">*</span></label>
+                        <span id="hint-expo-phone" class="field-hint">10-digit WhatsApp or calling number (e.g. 90190 03131)</span>
+                        <input
+                            type="tel"
+                            id="expo-phone"
+                            name="phone"
+                            class="field-input"
+                            placeholder="+91 98765 43210"
+                            inputmode="tel"
+                            autocomplete="tel"
+                            enterkeyhint="next"
+                            pattern="[0-9+\-\s()]{10,16}"
+                            aria-describedby="hint-expo-phone"
+                            data-error="err-expo-phone"
+                            required
+                        >
+                        <div id="err-expo-phone" class="error-msg">
+                            <span role="img" aria-label="Error">⚠</span> Enter a valid 10-digit mobile number.
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label" for="expo-email">Email Address <span class="opt">(Optional)</span></label>
+                        <input
+                            type="email"
+                            id="expo-email"
+                            name="email"
+                            class="field-input"
+                            placeholder="name@example.com"
+                            autocomplete="email"
+                            autocorrect="off"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            enterkeyhint="next"
+                            data-error="err-expo-email"
+                        >
+                        <div id="err-expo-email" class="error-msg">
+                            <span role="img" aria-label="Error">⚠</span> Enter an email address in the format name@example.com.
+                        </div>
+                    </div>
+
+                    <fieldset class="unit-fieldset">
+                        <legend class="unit-legend">Interested In</legend>
+                        <div class="unit-grid">
+                            <label class="radio-card">
+                                <input type="radio" name="unit_interest" value="4 BHK" checked>
+                                <span class="radio-card-box">4 BHK</span>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="unit_interest" value="5 BHK">
+                                <span class="radio-card-box">5 BHK</span>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="unit_interest" value="Duplex">
+                                <span class="radio-card-box">Duplex</span>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="unit_interest" value="Exploring All">
+                                <span class="radio-card-box">Exploring All</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div class="field">
+                        <label class="field-label" for="expo-notes">Notes / Remarks <span class="opt">(Optional)</span></label>
+                        <textarea
+                            id="expo-notes"
+                            name="notes"
+                            class="field-textarea"
+                            placeholder="Preferred floor, visit plan, or specific requirement..."
+                            maxlength="500"
+                            enterkeyhint="done"
+                        ></textarea>
+                    </div>
+
+                    <div class="consent-box">
+                        <label class="consent-label" for="expo-consent">
+                            <input
+                                type="checkbox"
+                                id="expo-consent"
+                                name="dpdp_consent"
+                                data-error="err-expo-consent"
+                                required
+                            >
+                            <span>
+                                I consent to Weisdom Design Build storing my details and contacting me via Call, WhatsApp, or Email regarding Ample Living under the <strong>DPDP Act 2023</strong>. I agree to the <a href="../privacy-policy/" target="_blank">Privacy Policy</a> &amp; <a href="../rera-policy/" target="_blank">RERA Terms</a>. <span class="req" aria-hidden="true">*</span>
+                            </span>
+                        </label>
+                        <div id="err-expo-consent" class="error-msg">
+                            <span role="img" aria-label="Error">⚠</span> Consent is required before submitting your enquiry.
+                        </div>
+                    </div>
+
+                    <div id="expoFormAlert" class="form-alert" role="alert"></div>
+
+                    <button type="submit" id="expoSubmitBtn" class="expo-btn">
+                        <span class="spinner" aria-hidden="true"></span>
+                        <span>Submit Enquiry</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Success Screen (Booth & Visitor Friendly) -->
+            <div id="expoSuccessWrap" class="expo-success" role="status" aria-live="polite" hidden>
+                <div class="success-mark" aria-hidden="true">✓</div>
+                <h2 class="success-title" id="expoSuccessTitle" tabindex="-1">Thank You for Visiting!</h2>
+                <p class="success-desc" id="expoSuccessDesc">
+                    Your enquiry has been recorded cleanly. Our Ample Living relationship advisor will connect with you shortly.
+                </p>
+                <div class="success-actions">
+                    <button type="button" id="expoResetBtn" class="expo-btn">Submit Another Entry</button>
+                    <a href="../ample-living/" class="expo-btn expo-btn-outline">Explore Ample Living</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="expo-footer">
+        &copy; 2026 Weisdom Design Build &nbsp;&middot;&nbsp;
+        <a href="../privacy-policy/">Privacy Policy</a> &nbsp;&middot;&nbsp;
+        <a href="../rera-policy/">RERA Policy</a> &nbsp;&middot;&nbsp;
+        <a href="../connect/">Connect</a>
+    </footer>
+
+    <script src="../assets/js/mailer.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            const form = document.getElementById('expoForm');
+            const formWrap = document.getElementById('expoFormWrap');
+            const successWrap = document.getElementById('expoSuccessWrap');
+            const successTitle = document.getElementById('expoSuccessTitle');
+            const successDesc = document.getElementById('expoSuccessDesc');
+            const submitBtn = document.getElementById('expoSubmitBtn');
+            const resetBtn = document.getElementById('expoResetBtn');
+            const formAlert = document.getElementById('expoFormAlert');
+
+            // ── Accessible ARIA Sync with :user-invalid + Legacy Fallback ───
+            const supportsUserInvalid = typeof CSS !== 'undefined' && CSS.supports('selector(:user-invalid)');
+            const dirtyState = new WeakMap();
+            const flagged = new WeakSet();
+            const announced = new WeakSet();
+
+            const announcer = document.createElement('div');
+            announcer.setAttribute('aria-live', 'polite');
+            announcer.className = 'visually-hidden';
+            document.body.appendChild(announcer);
+            let announceTimer = null;
+            let announcedField = null;
+
+            function linkError(el, shown) {
+                const errorId = el.dataset && el.dataset.error;
+                if (!errorId) return;
+                const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== errorId);
+                if (shown) ids.push(errorId);
+                if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+                else el.removeAttribute('aria-describedby');
+            }
+
+            function spokenText(node) {
+                const copy = node.cloneNode(true);
+                copy.querySelectorAll('[aria-hidden="true"]').forEach(n => n.remove());
+                copy.querySelectorAll('[role="img"][aria-label]').forEach(n => n.replaceWith(n.getAttribute('aria-label') + ': '));
+                return copy.textContent.replace(/\s+/g, ' ').trim();
+            }
+
+            function announceError(el) {
+                const errEl = el.dataset && document.getElementById(el.dataset.error);
+                if (!errEl) return;
+                const label = el.labels && el.labels[0] ? spokenText(el.labels[0]) + ': ' : '';
+                clearTimeout(announceTimer);
+                announcer.textContent = '';
+                announcedField = el;
+                announceTimer = setTimeout(() => {
+                    announcer.textContent = label + spokenText(errEl);
+                }, 400);
+            }
+
+            function syncAria(el, shouldAnnounce) {
+                if (!el || !el.matches || !el.matches('input, select, textarea')) return;
+                const isInvalid = supportsUserInvalid
+                    ? el.matches(':user-invalid')
+                    : el.classList.contains('user-invalid-fallback');
+
+                if (isInvalid) {
+                    if (shouldAnnounce && !announced.has(el)) {
+                        announceError(el);
+                        announced.add(el);
+                    }
+                    el.setAttribute('aria-invalid', 'true');
+                    linkError(el, true);
+                    flagged.add(el);
+                } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+                    el.setAttribute('aria-invalid', 'false');
+                    linkError(el, false);
+                    flagged.delete(el);
+                    announced.delete(el);
+                    if (announcedField === el) {
+                        clearTimeout(announceTimer);
+                        announcer.textContent = '';
+                    }
+                }
+            }
+
+            function checkFieldValidity(el, markInteracted) {
+                if (el.id === 'expo-phone') {
+                    const digits = el.value.replace(/[^0-9]/g, '');
+                    if (el.value.trim() && (digits.length < 10 || digits.length > 13)) {
+                        el.setCustomValidity('Please enter a valid 10-digit mobile number.');
+                    } else {
+                        el.setCustomValidity('');
+                    }
+                }
+                if (el.id === 'expo-email') {
+                    const val = el.value.trim();
+                    if (val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+                        el.setCustomValidity('Please enter a valid email address.');
+                    } else {
+                        el.setCustomValidity('');
+                    }
+                }
+
+                if (!supportsUserInvalid && markInteracted) {
+                    const valid = el.validity.valid;
+                    el.classList.toggle('user-invalid-fallback', !valid);
+                    el.classList.toggle('user-valid-fallback', valid);
+                }
+            }
+
+            form.querySelectorAll('input:not([type="hidden"]):not([type="radio"]), textarea').forEach(el => {
+                el.setAttribute('aria-invalid', 'false');
+            });
+
+            form.addEventListener('blur', (e) => {
+                const el = e.target;
+                if (!el.checkValidity) return;
+                const st = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+                st.hasBlurred = true;
+                dirtyState.set(el, st);
+                checkFieldValidity(el, st.hasInteracted);
+                syncAria(el, true);
+            }, true);
+
+            form.addEventListener('input', (e) => {
+                const el = e.target;
+                if (!el.checkValidity) return;
+                const st = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+                st.hasInteracted = true;
+                dirtyState.set(el, st);
+                if (el.hasAttribute('aria-invalid')) {
+                    checkFieldValidity(el, st.hasBlurred);
+                    syncAria(el, false);
+                }
+            });
+
+            form.addEventListener('change', (e) => {
+                const el = e.target;
+                if (!el.checkValidity) return;
+                const st = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+                st.hasInteracted = true;
+                st.hasBlurred = true;
+                dirtyState.set(el, st);
+                checkFieldValidity(el, true);
+                syncAria(el, true);
+            });
+
+            function saveBackupToLocalLedger(lead) {
+                try {
+                    const list = JSON.parse(localStorage.getItem('weisdom_leads') || '[]');
+                    list.unshift(lead);
+                    localStorage.setItem('weisdom_leads', JSON.stringify(list));
+                } catch (e) {
+                    console.warn('LocalStorage backup failed:', e);
+                }
+            }
+
+            function showAlert(msg) {
+                if (!msg) {
+                    formAlert.textContent = '';
+                    formAlert.style.display = 'none';
+                } else {
+                    formAlert.textContent = msg;
+                    formAlert.style.display = 'block';
+                }
+            }
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                showAlert('');
+
+                const controls = Array.from(form.querySelectorAll('input:not(.hp-trap):not([type="radio"]), textarea'));
+                let firstInvalid = null;
+
+                controls.forEach(el => {
+                    checkFieldValidity(el, true);
+                    if (!el.checkValidity()) {
+                        announced.add(el);
+                        if (!firstInvalid) firstInvalid = el;
+                    }
+                    syncAria(el, false);
+                });
+
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                    return;
+                }
+
+                // Prevent double submission while request is in flight
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+
+                const unitChoice = form.querySelector('input[name="unit_interest"]:checked');
+                const leadId = 'expo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+
+                const leadPayload = {
+                    id: leadId,
+                    type: 'expo_lead',
+                    name: document.getElementById('expo-name').value.trim(),
+                    phone: document.getElementById('expo-phone').value.trim(),
+                    email: document.getElementById('expo-email').value.trim(),
+                    project: 'Ample Living',
+                    unit_interest: unitChoice ? unitChoice.value : '4 BHK',
+                    notes: document.getElementById('expo-notes').value.trim(),
+                    website: document.getElementById('expo-website').value,
+                    dpdp_consent: true,
+                    dpdp_timestamp: new Date().toISOString(),
+                    source: '/expo/',
+                    created_at: new Date().toISOString()
+                };
+
+                try {
+                    let res = { success: true, simulated: true };
+                    if (window.WeisdomMailer && window.WeisdomMailer.submitExpoLead) {
+                        res = await window.WeisdomMailer.submitExpoLead(leadPayload);
+                    }
+
+                    if (!res.success && !res.simulated) {
+                        const msg = (res.data && (res.data.error || res.data.message)) || 'Could not submit enquiry. Please check internet connection and try again.';
+                        showAlert(msg);
+                        return;
+                    }
+
+                    const finalLead = (res.data && res.data.lead) ? res.data.lead : leadPayload;
+                    saveBackupToLocalLedger(finalLead);
+
+                    formWrap.hidden = true;
+                    successDesc.innerHTML = `Thank you <strong>${finalLead.name.replace(/</g, '&lt;')}</strong>. Your interest for <strong>${finalLead.unit_interest || 'Ample Living'}</strong> has been saved for our Marketing team.`;
+                    successWrap.hidden = false;
+                    successWrap.style.display = 'block';
+                    successTitle.focus();
+                } catch (err) {
+                    showAlert('Network error while saving enquiry. Please try again.');
+                } finally {
+                    submitBtn.classList.remove('loading');
+                    submitBtn.disabled = false;
+                }
+            });
+
+            resetBtn.addEventListener('click', () => {
+                form.reset();
+                showAlert('');
+                form.querySelectorAll('input, textarea').forEach(el => {
+                    dirtyState.delete(el);
+                    el.setCustomValidity('');
+                    el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+                    if (el.matches('input:not([type="radio"]):not(.hp-trap), textarea')) {
+                        el.setAttribute('aria-invalid', 'false');
+                        linkError(el, false);
+                    }
+                });
+                successWrap.style.display = 'none';
+                successWrap.hidden = true;
+                formWrap.hidden = false;
+                document.getElementById('expo-name').focus();
+            });
+        })();
+    </script>
+</body>
+</html>

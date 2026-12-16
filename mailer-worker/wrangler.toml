@@ -6,9 +6,17 @@ compatibility_date = "2026-12-01"
 name = "IP_RATE_LIMITER"
 class_name = "IpRateLimiter"
 
+[[durable_objects.bindings]]
+name = "LEAD_STORE"
+class_name = "LeadStore"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["IpRateLimiter"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["LeadStore"]
 
 [vars]
 TURNSTILE_HOSTNAMES = "weisdom.co.in,www.weisdom.co.in,7dayscreation.github.io"

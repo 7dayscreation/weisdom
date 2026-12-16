@@ -416,6 +416,7 @@
             if (cfg.worker_url) {
                 res = await postToWorker({
                     kind: 'brochure',
+                    lead,
                     visitorEmail: lead.email,
                     visitorSubject,
                     visitorHtml,
@@ -452,6 +453,7 @@
             if (cfg.worker_url) {
                 res = await postToWorker({
                     kind: 'visit_confirm',
+                    lead,
                     otpEntered,
                     otpToken,
                     visitorEmail: lead.email,
@@ -495,6 +497,69 @@
                 });
             }
             return dispatchEmailDirectFallback(testEmail, subject, html);
+        },
+
+        // 5. Submit Property Exhibition Lead (Stored centrally in Cloudflare LeadStore, No Email)
+        async submitExpoLead(lead) {
+            const cfg = getConfig();
+            if (!cfg.worker_url) {
+                return { success: true, simulated: true, lead };
+            }
+            const res = await postToWorker(Object.assign({ kind: 'expo_lead' }, lead));
+            if (res && res.success) {
+                forwardToCrm(res.data && res.data.lead ? res.data.lead : lead);
+            }
+            return res;
+        },
+
+        // 6. Admin Cloud Lead Sync Helpers (PIN Authenticated)
+        async listCloudLeads(adminPin) {
+            const cfg = getConfig();
+            if (!cfg.worker_url) return { success: false, status: 0, data: { error: 'Worker URL not configured' } };
+            try {
+                const res = await fetch(cfg.worker_url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Admin-Pin': adminPin || ''
+                    },
+                    body: JSON.stringify({ kind: 'admin_list_leads', limit: 1000 })
+                });
+                const data = await res.json().catch(() => ({}));
+                return { success: res.ok, status: res.status, data };
+            } catch (err) {
+                return { success: false, status: 0, data: { error: err.message } };
+            }
+        },
+
+        async deleteCloudLead(id, adminPin) {
+            const cfg = getConfig();
+            if (!cfg.worker_url) return { success: false };
+            const res = await fetch(cfg.worker_url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Admin-Pin': adminPin || ''
+                },
+                body: JSON.stringify({ kind: 'admin_delete_lead', id })
+            });
+            const data = await res.json().catch(() => ({}));
+            return { success: res.ok, status: res.status, data };
+        },
+
+        async clearCloudLeads(typeFilter, adminPin) {
+            const cfg = getConfig();
+            if (!cfg.worker_url) return { success: false };
+            const res = await fetch(cfg.worker_url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Admin-Pin': adminPin || ''
+                },
+                body: JSON.stringify({ kind: 'admin_clear_leads', typeFilter: typeFilter || 'all' })
+            });
+            const data = await res.json().catch(() => ({}));
+            return { success: res.ok, status: res.status, data };
         }
     };
 

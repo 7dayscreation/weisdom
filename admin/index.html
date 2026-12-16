@@ -437,17 +437,35 @@
             background: rgba(224, 82, 82, 0.2);
         }
 
-        /* ── LEADS TABLE ────────────────────────────────────────────── */
+        /* ── LEADS TABLE (Responsive Sticky + Container Stacked Cards) ─ */
         .table-responsive {
-            overflow-x: auto;
+            overflow: auto;
+            max-inline-size: 100%;
+            max-block-size: min(640px, 75vh);
             width: 100%;
+            container-type: inline-size;
         }
 
         .leads-table {
             width: 100%;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
             font-size: 13px;
             text-align: left;
+            --label-1: "Date & Time";
+            --label-2: "Type";
+            --label-3: "Name";
+            --label-4: "Contact Details";
+            --label-5: "Project & Interest";
+            --label-6: "Schedule / Notes";
+            --label-7: "Status / Consent";
+            --label-8: "Action";
+        }
+
+        .leads-table thead {
+            position: sticky;
+            inset-block-start: 0;
+            z-index: 2;
         }
 
         .leads-table th {
@@ -469,8 +487,140 @@
             vertical-align: middle;
         }
 
-        .leads-table tr:hover td {
+        .leads-table tbody th {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dim);
+            font-weight: 400;
+            vertical-align: middle;
+        }
+
+        .leads-table tr:hover td,
+        .leads-table tr:hover th {
             background: rgba(255, 255, 255, 0.015);
+        }
+
+        @container (width < 680px) {
+            .table-responsive {
+                max-block-size: none;
+            }
+            .leads-table,
+            .leads-table thead,
+            .leads-table tbody,
+            .leads-table tr,
+            .leads-table th,
+            .leads-table td {
+                display: block;
+            }
+            .leads-table thead {
+                display: none;
+            }
+            .leads-table tbody tr {
+                margin-bottom: 14px;
+                background: var(--card);
+                border: 1px solid var(--border-light);
+                border-radius: var(--radius);
+                overflow: hidden;
+            }
+            .leads-table tbody th {
+                position: sticky;
+                inset-block-start: 0;
+                z-index: 1;
+                background: #20202b;
+                padding: 10px 14px;
+                border-bottom: 1px solid var(--border);
+                font-size: 12px;
+            }
+            .leads-table tbody td {
+                padding: 10px 14px;
+                border-bottom: 1px solid var(--border);
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 12px;
+                text-align: right;
+            }
+            .leads-table tbody td:last-child {
+                border-bottom: none;
+            }
+            .leads-table tbody td::before {
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: var(--muted);
+                font-weight: 600;
+                text-align: left;
+                flex-shrink: 0;
+            }
+            .leads-table tbody td:nth-child(2)::before { content: var(--label-2); }
+            .leads-table tbody td:nth-child(3)::before { content: var(--label-3); }
+            .leads-table tbody td:nth-child(4)::before { content: var(--label-4); }
+            .leads-table tbody td:nth-child(5)::before { content: var(--label-5); }
+            .leads-table tbody td:nth-child(6)::before { content: var(--label-6); }
+            .leads-table tbody td:nth-child(7)::before { content: var(--label-7); }
+            .leads-table tbody td:nth-child(8)::before { content: var(--label-8); }
+        }
+
+        .search-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .search-input {
+            flex: 1 1 240px;
+            min-height: 40px;
+            background: var(--card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius);
+            color: var(--white);
+            padding: 0 14px;
+            font-size: 13.5px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-action.is-active {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-row-del {
+            background: transparent;
+            border: 1px solid var(--border-light);
+            color: var(--muted);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-row-del:hover {
+            color: var(--error);
+            border-color: var(--error);
+            background: var(--error-dim);
+        }
+
+        .badge-expo {
+            background: var(--success-dim);
+            color: #4ade80;
+            border: 1px solid rgba(59, 178, 115, 0.35);
+        }
+
+        .sync-badge {
+            font-size: 12px;
+            color: var(--text-dim);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .badge-type {
@@ -589,9 +739,9 @@
             <h1 class="ws-lock-title">Admin Console</h1>
             <p class="ws-lock-sub">Enter your security PIN or password to manage leads &amp; email configuration.</p>
             
-            <input type="password" id="wsLockInput" class="ws-lock-input" placeholder="Enter PIN (Default: weisdom2026)" autocomplete="current-password">
+            <input type="password" id="wsLockInput" class="ws-lock-input" placeholder="Enter Admin Security PIN" autocomplete="current-password">
             <button type="button" id="wsLockBtn" class="ws-lock-btn">Unlock Console</button>
-            <div class="ws-lock-error" id="wsLockError">Incorrect PIN. Try default: weisdom2026</div>
+            <div class="ws-lock-error" id="wsLockError">Incorrect PIN. Please try again.</div>
 
             <p class="ws-lock-hint">
                 Static security runs 100% locally in your browser. All leads and settings persist via protected localStorage.
@@ -655,6 +805,11 @@
                             <div class="stat-label">Total Submissions</div>
                         </div>
                         <div class="stat-card">
+                            <div class="stat-value" id="statExpoLeads">0</div>
+                            <div class="stat-label">Exhibition (Expo) Leads</div>
+                            <span class="stat-pill pill-success">Live Cloud Sync</span>
+                        </div>
+                        <div class="stat-card">
                             <div class="stat-value" id="statSiteVisits">0</div>
                             <div class="stat-label">Site Visits (OTP Verified)</div>
                             <span class="stat-pill pill-success">✓ 100% Verified</span>
@@ -665,18 +820,24 @@
                         </div>
                         <div class="stat-card">
                             <div class="stat-value" id="statMailerStatus" style="font-size: 20px; line-height: 1.6;">Checking...</div>
-                            <div class="stat-label">Resend Mailer Status</div>
+                            <div class="stat-label">Cloud Sync &amp; Mailer</div>
                         </div>
                     </div>
 
                     <!-- Leads Table Card -->
                     <div class="card-box">
                         <div class="card-header-row">
-                            <h3 class="card-box-title">Registered Leads Ledger</h3>
+                            <div>
+                                <h3 class="card-box-title">Registered Leads Ledger</h3>
+                                <span class="sync-badge" id="cloudSyncStatus">Syncing leads...</span>
+                            </div>
                             <div class="card-actions">
-                                <button type="button" class="btn-action" id="btnFilterAll">All</button>
+                                <button type="button" class="btn-action is-active" id="btnFilterAll">All</button>
+                                <button type="button" class="btn-action" id="btnFilterExpo">Exhibition (Expo)</button>
                                 <button type="button" class="btn-action" id="btnFilterVisits">Site Visits</button>
                                 <button type="button" class="btn-action" id="btnFilterBrochures">Brochures</button>
+                                <button type="button" class="btn-action" id="btnRefreshLeads">↻ Sync Now</button>
+                                <a href="../expo/" target="_blank" class="btn-action" style="text-decoration:none;">↗ Open /expo/ Form</a>
                                 <button type="button" class="btn-action btn-action-primary" id="btnExportCsv">
                                     <span>📥</span> Export CSV
                                 </button>
@@ -686,18 +847,23 @@
                             </div>
                         </div>
 
-                        <div class="table-responsive">
+                        <search class="search-bar-wrap">
+                            <input type="search" id="leadsSearchInput" class="search-input" placeholder="Search by visitor name, mobile, email, unit (4 BHK / 5 BHK / Duplex), or notes..." aria-label="Search leads">
+                        </search>
+
+                        <div class="table-responsive" tabindex="0" role="region" aria-labelledby="leads-table-caption">
                             <table class="leads-table">
+                                <caption id="leads-table-caption" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;">Registered exhibition and website leads</caption>
                                 <thead>
                                     <tr>
                                         <th>Date &amp; Time</th>
                                         <th>Type</th>
                                         <th>Name</th>
                                         <th>Contact Details</th>
-                                        <th>Project</th>
+                                        <th>Project &amp; Interest</th>
                                         <th>Schedule / Notes</th>
-                                        <th>DPDP Act Consent</th>
-                                        <th>OTP Status</th>
+                                        <th>Status &amp; Consent</th>
+                                        <th>Action</th>
                                     </tr>
                                 </thead>
                                 <tbody id="leadsTableBody">
@@ -706,7 +872,7 @@
                             </table>
                             <div class="empty-leads" id="emptyLeadsState" style="display: none;">
                                 <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-                                <p>No leads recorded yet. Submissions from the website will automatically appear here.</p>
+                                <p>No leads recorded yet. Submissions from the website and /expo/ exhibition desk will appear here.</p>
                             </div>
                         </div>
                     </div>
@@ -855,6 +1021,7 @@
                 const expected = getSavedPin();
                 if (val === expected) {
                     sessionStorage.setItem('weisdom_auth', '1');
+                    sessionStorage.setItem('weisdom_admin_session_pin', val);
                     lockScreen.style.display = 'none';
                     adminApp.style.display = 'block';
                     loadLeads();
@@ -873,6 +1040,7 @@
 
             logoutBtn.addEventListener('click', () => {
                 sessionStorage.removeItem('weisdom_auth');
+                sessionStorage.removeItem('weisdom_admin_session_pin');
                 adminApp.style.display = 'none';
                 lockScreen.style.display = 'flex';
                 lockInput.value = '';
@@ -903,26 +1071,70 @@
                 });
             });
 
-            // ── Leads Management ───────────────────────────────────────────
+            // ── Leads Management (Cloudflare Sync + LocalStorage Backup) ────
             let allLeads = [];
             let currentFilter = 'all';
+            let searchQuery = '';
 
-            function loadLeads() {
+            function getActiveAdminPin() {
+                return sessionStorage.getItem('weisdom_admin_session_pin') || getSavedPin();
+            }
+
+            function mergeLeads(cloudList, localList) {
+                const byId = new Map();
+                (cloudList || []).forEach(l => {
+                    if (l && l.id) byId.set(l.id, Object.assign({ _cloud: true }, l));
+                });
+                (localList || []).forEach(l => {
+                    if (l && l.id && !byId.has(l.id)) {
+                        byId.set(l.id, Object.assign({ _cloud: false }, l));
+                    }
+                });
+                return Array.from(byId.values()).sort((a, b) => {
+                    const ta = new Date(a.created_at || 0).getTime();
+                    const tb = new Date(b.created_at || 0).getTime();
+                    return tb - ta;
+                });
+            }
+
+            async function loadLeads() {
+                let localList = [];
                 try {
-                    allLeads = JSON.parse(localStorage.getItem('weisdom_leads') || '[]');
+                    localList = JSON.parse(localStorage.getItem('weisdom_leads') || '[]');
                 } catch (e) {
-                    allLeads = [];
+                    localList = [];
                 }
+
+                // Render local immediately while fetching cloud
+                allLeads = mergeLeads([], localList);
                 updateStats();
                 renderTable();
+
+                const syncEl = document.getElementById('cloudSyncStatus');
+                if (window.WeisdomMailer && window.WeisdomMailer.listCloudLeads) {
+                    if (syncEl) syncEl.textContent = 'Syncing with Cloudflare...';
+                    const res = await window.WeisdomMailer.listCloudLeads(getActiveAdminPin());
+                    if (res.success && res.data && Array.isArray(res.data.leads)) {
+                        allLeads = mergeLeads(res.data.leads, localList);
+                        updateStats();
+                        renderTable();
+                        if (syncEl) syncEl.textContent = `✓ Synced (${res.data.leads.length} cloud lead${res.data.leads.length === 1 ? '' : 's'})`;
+                    } else if (res.status === 401) {
+                        if (syncEl) syncEl.textContent = '⚠ Cloud PIN mismatch (showing local browser leads only)';
+                    } else {
+                        if (syncEl) syncEl.textContent = 'Offline / Local cache mode';
+                    }
+                }
             }
 
             function updateStats() {
                 const total = allLeads.length;
+                const expo = allLeads.filter(l => l.type === 'expo_lead').length;
                 const visits = allLeads.filter(l => l.type === 'site_visit').length;
                 const brochures = allLeads.filter(l => l.type === 'brochure_download').length;
 
                 document.getElementById('statTotalLeads').textContent = total;
+                document.getElementById('statExpoLeads').textContent = expo;
                 document.getElementById('statSiteVisits').textContent = visits;
                 document.getElementById('statBrochures').textContent = brochures;
 
@@ -943,10 +1155,23 @@
                 tbody.innerHTML = '';
 
                 let filtered = allLeads;
-                if (currentFilter === 'visit') {
-                    filtered = allLeads.filter(l => l.type === 'site_visit');
+                if (currentFilter === 'expo') {
+                    filtered = filtered.filter(l => l.type === 'expo_lead');
+                } else if (currentFilter === 'visit') {
+                    filtered = filtered.filter(l => l.type === 'site_visit');
                 } else if (currentFilter === 'brochure') {
-                    filtered = allLeads.filter(l => l.type === 'brochure_download');
+                    filtered = filtered.filter(l => l.type === 'brochure_download');
+                }
+
+                if (searchQuery) {
+                    const q = searchQuery.toLowerCase();
+                    filtered = filtered.filter(l =>
+                        (l.name || '').toLowerCase().includes(q) ||
+                        (l.phone || '').toLowerCase().includes(q) ||
+                        (l.email || '').toLowerCase().includes(q) ||
+                        (l.unit_interest || '').toLowerCase().includes(q) ||
+                        (l.notes || '').toLowerCase().includes(q)
+                    );
                 }
 
                 if (filtered.length === 0) {
@@ -959,44 +1184,165 @@
                     const tr = document.createElement('tr');
                     const dateFormatted = lead.created_at ? new Date(lead.created_at).toLocaleString() : 'Recent';
                     const isVisit = lead.type === 'site_visit';
-                    const typeBadge = isVisit 
-                        ? '<span class="badge-type badge-visit">Site Visit</span>' 
-                        : '<span class="badge-type badge-brochure">Brochure</span>';
-                    
-                    const scheduleInfo = isVisit 
-                        ? `<strong>${lead.visit_date}</strong> (${lead.visit_time})${lead.notes ? '<br><small style="color:var(--muted)">' + lead.notes + '</small>' : ''}`
-                        : 'Instant PDF Download';
+                    const isExpo = lead.type === 'expo_lead';
 
-                    const otpStatus = isVisit && lead.otp_verified
-                        ? '<span class="badge-verified">✓ Verified OTP</span>'
-                        : (isVisit ? '<span style="color:#e05252">Pending</span>' : '<span style="color:var(--muted)">N/A</span>');
+                    // Col 1: Sticky Row Header (Date & Time)
+                    const thDate = document.createElement('th');
+                    thDate.style.fontFamily = "'DM Mono', monospace";
+                    thDate.style.fontSize = '12px';
+                    thDate.textContent = dateFormatted;
+                    tr.appendChild(thDate);
 
-                    tr.innerHTML = `
-                        <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-dim);">${dateFormatted}</td>
-                        <td>${typeBadge}</td>
-                        <td><strong>${lead.name || 'Anonymous'}</strong></td>
-                        <td>
-                            <a href="mailto:${lead.email}" style="color:var(--accent);text-decoration:none;">${lead.email}</a><br>
-                            <a href="tel:${lead.phone}" style="color:var(--text-dim);text-decoration:none;">${lead.phone}</a>
-                        </td>
-                        <td>${lead.project || 'Ample Living'}</td>
-                        <td>${scheduleInfo}</td>
-                        <td><span style="color:var(--success);">✓ Granted</span></td>
-                        <td>${otpStatus}</td>
-                    `;
+                    // Col 2: Type Badge
+                    const tdType = document.createElement('td');
+                    const badge = document.createElement('span');
+                    if (isExpo) {
+                        badge.className = 'badge-type badge-expo';
+                        badge.textContent = 'Expo';
+                    } else if (isVisit) {
+                        badge.className = 'badge-type badge-visit';
+                        badge.textContent = 'Site Visit';
+                    } else {
+                        badge.className = 'badge-type badge-brochure';
+                        badge.textContent = 'Brochure';
+                    }
+                    tdType.appendChild(badge);
+                    tr.appendChild(tdType);
+
+                    // Col 3: Name
+                    const tdName = document.createElement('td');
+                    const strongName = document.createElement('strong');
+                    strongName.textContent = lead.name || 'Anonymous';
+                    tdName.appendChild(strongName);
+                    tr.appendChild(tdName);
+
+                    // Col 4: Contact Details
+                    const tdContact = document.createElement('td');
+                    const phoneVal = lead.phone || '';
+                    if (phoneVal) {
+                        const telLink = document.createElement('a');
+                        telLink.href = 'tel:' + phoneVal.replace(/[^0-9+]/g, '');
+                        telLink.style.color = 'var(--accent)';
+                        telLink.style.textDecoration = 'none';
+                        telLink.style.fontWeight = '500';
+                        telLink.textContent = phoneVal;
+                        tdContact.appendChild(telLink);
+                    }
+                    if (lead.email) {
+                        if (phoneVal) tdContact.appendChild(document.createElement('br'));
+                        const mailLink = document.createElement('a');
+                        mailLink.href = 'mailto:' + lead.email;
+                        mailLink.style.color = 'var(--text-dim)';
+                        mailLink.style.textDecoration = 'none';
+                        mailLink.textContent = lead.email;
+                        tdContact.appendChild(mailLink);
+                    }
+                    tr.appendChild(tdContact);
+
+                    // Col 5: Project & Unit Interest
+                    const tdProj = document.createElement('td');
+                    tdProj.textContent = lead.project || 'Ample Living';
+                    if (lead.unit_interest) {
+                        tdProj.appendChild(document.createElement('br'));
+                        const unitSm = document.createElement('small');
+                        unitSm.style.color = 'var(--accent)';
+                        unitSm.textContent = lead.unit_interest;
+                        tdProj.appendChild(unitSm);
+                    }
+                    tr.appendChild(tdProj);
+
+                    // Col 6: Schedule / Notes
+                    const tdNotes = document.createElement('td');
+                    if (isVisit) {
+                        const schedStrong = document.createElement('strong');
+                        schedStrong.textContent = `${lead.visit_date || ''} (${lead.visit_time || ''})`;
+                        tdNotes.appendChild(schedStrong);
+                        if (lead.notes) {
+                            tdNotes.appendChild(document.createElement('br'));
+                            const noteSm = document.createElement('small');
+                            noteSm.style.color = 'var(--muted)';
+                            noteSm.textContent = lead.notes;
+                            tdNotes.appendChild(noteSm);
+                        }
+                    } else if (isExpo) {
+                        tdNotes.textContent = lead.notes || 'Exhibition Booth Enquiry';
+                    } else {
+                        tdNotes.textContent = 'Instant PDF Download';
+                    }
+                    tr.appendChild(tdNotes);
+
+                    // Col 7: DPDP Consent & Verification Status
+                    const tdStatus = document.createElement('td');
+                    const consentSpan = document.createElement('span');
+                    consentSpan.style.color = 'var(--success)';
+                    consentSpan.textContent = '✓ DPDP Granted';
+                    tdStatus.appendChild(consentSpan);
+                    tdStatus.appendChild(document.createElement('br'));
+                    const subSpan = document.createElement('small');
+                    if (isVisit && lead.otp_verified) {
+                        subSpan.className = 'badge-verified';
+                        subSpan.textContent = '✓ Verified OTP';
+                    } else if (isExpo) {
+                        subSpan.style.color = 'var(--text-dim)';
+                        subSpan.textContent = lead._cloud ? '☁ Cloud Saved' : 'Local Copy';
+                    } else {
+                        subSpan.style.color = 'var(--muted)';
+                        subSpan.textContent = isVisit ? 'Pending OTP' : 'Instant PDF';
+                    }
+                    tdStatus.appendChild(subSpan);
+                    tr.appendChild(tdStatus);
+
+                    // Col 8: Delete Action
+                    const tdAction = document.createElement('td');
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'btn-row-del';
+                    delBtn.textContent = 'Delete';
+                    delBtn.addEventListener('click', async () => {
+                        if (!confirm(`Delete lead for "${lead.name}"?`)) return;
+                        try {
+                            const localList = JSON.parse(localStorage.getItem('weisdom_leads') || '[]').filter(x => x.id !== lead.id);
+                            localStorage.setItem('weisdom_leads', JSON.stringify(localList));
+                        } catch (e) {}
+                        if (lead._cloud && window.WeisdomMailer && window.WeisdomMailer.deleteCloudLead) {
+                            await window.WeisdomMailer.deleteCloudLead(lead.id, getActiveAdminPin());
+                        }
+                        loadLeads();
+                    });
+                    tdAction.appendChild(delBtn);
+                    tr.appendChild(tdAction);
+
                     tbody.appendChild(tr);
                 });
             }
 
-            // Filters
-            document.getElementById('btnFilterAll').addEventListener('click', () => { currentFilter = 'all'; renderTable(); });
-            document.getElementById('btnFilterVisits').addEventListener('click', () => { currentFilter = 'visit'; renderTable(); });
-            document.getElementById('btnFilterBrochures').addEventListener('click', () => { currentFilter = 'brochure'; renderTable(); });
+            function setFilterButton(activeId, filterName) {
+                currentFilter = filterName;
+                ['btnFilterAll', 'btnFilterExpo', 'btnFilterVisits', 'btnFilterBrochures'].forEach(id => {
+                    const btn = document.getElementById(id);
+                    if (btn) btn.classList.toggle('is-active', id === activeId);
+                });
+                renderTable();
+            }
+
+            // Filters & Search
+            document.getElementById('btnFilterAll').addEventListener('click', () => setFilterButton('btnFilterAll', 'all'));
+            document.getElementById('btnFilterExpo').addEventListener('click', () => setFilterButton('btnFilterExpo', 'expo'));
+            document.getElementById('btnFilterVisits').addEventListener('click', () => setFilterButton('btnFilterVisits', 'visit'));
+            document.getElementById('btnFilterBrochures').addEventListener('click', () => setFilterButton('btnFilterBrochures', 'brochure'));
+            document.getElementById('btnRefreshLeads').addEventListener('click', () => loadLeads());
+            document.getElementById('leadsSearchInput').addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim();
+                renderTable();
+            });
 
             // Clear Leads
-            document.getElementById('btnClearLeads').addEventListener('click', () => {
-                if (confirm('Are you sure you want to clear all leads from this browser ledger?')) {
+            document.getElementById('btnClearLeads').addEventListener('click', async () => {
+                if (confirm('Are you sure you want to clear all leads (both Cloud and local ledger)?')) {
                     localStorage.removeItem('weisdom_leads');
+                    if (window.WeisdomMailer && window.WeisdomMailer.clearCloudLeads) {
+                        await window.WeisdomMailer.clearCloudLeads('all', getActiveAdminPin());
+                    }
                     loadLeads();
                 }
             });
@@ -1007,19 +1353,21 @@
                     alert('No leads to export.');
                     return;
                 }
-                const headers = ['ID', 'Type', 'Name', 'Email', 'Phone', 'Project', 'Visit Date', 'Visit Time', 'Notes', 'DPDP Consent', 'OTP Verified', 'Created At'];
+                const headers = ['ID', 'Type', 'Name', 'Phone', 'Email', 'Project', 'Unit Interest', 'Visit Date', 'Visit Time', 'Notes', 'DPDP Consent', 'OTP Verified', 'Source', 'Created At'];
                 const rows = allLeads.map(l => [
                     l.id || '',
                     l.type || '',
                     `"${(l.name || '').replace(/"/g, '""')}"`,
+                    `"${(l.phone || '').replace(/"/g, '""')}"`,
                     l.email || '',
-                    l.phone || '',
                     l.project || '',
+                    `"${(l.unit_interest || '').replace(/"/g, '""')}"`,
                     l.visit_date || '',
                     l.visit_time || '',
                     `"${(l.notes || '').replace(/"/g, '""')}"`,
                     l.dpdp_consent ? 'YES' : 'NO',
                     l.otp_verified ? 'YES' : 'NO',
+                    l.source || '',
                     l.created_at || ''
                 ]);
 
