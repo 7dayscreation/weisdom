@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Property Exhibition Visitor Enquiry | Weisdom Design Build</title>
-    <meta name="description" content="Register your interest at the Weisdom Design Build property exhibition desk for Ample Living, Kudasan Highway, Gandhinagar.">
+    <meta name="description"
+        content="Register your interest at the Weisdom Design Build property exhibition desk for Ample Living, Kudasan, Gandhinagar.">
     <meta name="robots" content="noindex, nofollow">
     <link rel="shortcut icon" href="../assets/images/favicon.png" type="image/png">
 
@@ -16,7 +18,9 @@
     <link rel="stylesheet" href="https://use.typekit.net/oyq7qxo.css">
 
     <style>
-        *, *::before, *::after {
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
         }
 
@@ -259,7 +263,7 @@
 
         .field-input:focus-visible,
         .field-textarea:focus-visible,
-        .radio-card input:focus-visible + .radio-card-box,
+        .radio-card input:focus-visible+.radio-card-box,
         .consent-label input:focus-visible,
         .expo-btn:focus-visible {
             outline: 2px solid var(--focus-ring);
@@ -287,7 +291,7 @@
             line-height: 1.4;
         }
 
-        :is(.field-input, .field-textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg,
+        :is(.field-input, .field-textarea):is(:user-invalid, .user-invalid-fallback)+.error-msg,
         .field.has-custom-error .error-msg {
             display: block;
         }
@@ -315,9 +319,17 @@
             gap: 10px;
         }
 
+        .unit-grid .radio-card:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+        }
+
         @media (min-width: 640px) {
             .unit-grid {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .unit-grid .radio-card:last-child:nth-child(odd) {
+                grid-column: auto;
             }
         }
 
@@ -352,7 +364,7 @@
             user-select: none;
         }
 
-        .radio-card input:checked + .radio-card-box {
+        .radio-card input:checked+.radio-card-box {
             background: var(--ink);
             border-color: var(--ink);
             color: #ffffff;
@@ -475,7 +487,9 @@
         }
 
         @keyframes spin {
-            to { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         /* ── Success State ────────────────────────────────────────────── */
@@ -564,6 +578,7 @@
         }
     </style>
 </head>
+
 <body>
 
     <header class="expo-header">
@@ -580,77 +595,54 @@
             <div id="expoFormWrap">
                 <span class="expo-kicker">Visitor Registration</span>
                 <h1 class="expo-heading" id="expoHeading">Register Your Interest</h1>
-                <p class="expo-sub">Share your contact details for priority consultation, floor plan briefings, and personalized site visits.</p>
+                <p class="expo-sub">Share your contact details for priority consultation, floor plan briefings, and
+                    personalized site visits.</p>
 
                 <div class="expo-project-strip">
                     <span>Project: <strong>Ample Living</strong></span>
-                    <span>Configurations: <strong>4 &amp; 5 BHK, Duplex</strong></span>
-                    <span>Location: <strong>Kudasan Highway, Gandhinagar</strong></span>
+                    <span>Configurations: <strong>4 BHK Simplex &amp; 5 BHK Duplex</strong></span>
+                    <span>Location: <strong>Kudasan, Gandhinagar</strong></span>
                 </div>
 
-                <form id="expoForm" class="expo-form" action="https://weisdom-mailer.info-f6c.workers.dev" method="POST" aria-labelledby="expoHeading" novalidate>
+                <form id="expoForm" class="expo-form" action="https://weisdom-mailer.info-f6c.workers.dev" method="POST"
+                    aria-labelledby="expoHeading" novalidate>
                     <!-- Honeypot Spam Guard (Invisible & Excluded from Tab/Assistive Tree) -->
-                    <input type="text" name="website" id="expo-website" class="hp-trap" tabindex="-1" aria-hidden="true" autocomplete="off">
+                    <input type="text" name="website" id="expo-website" class="hp-trap" tabindex="-1" aria-hidden="true"
+                        autocomplete="off">
 
                     <div class="field">
-                        <label class="field-label" for="expo-name">Full Name <span class="req" aria-hidden="true">*</span></label>
-                        <input
-                            type="text"
-                            id="expo-name"
-                            name="name"
-                            class="field-input"
-                            placeholder="Enter visitor full name"
-                            autocomplete="name"
-                            enterkeyhint="next"
-                            minlength="2"
-                            maxlength="120"
-                            data-error="err-expo-name"
-                            required
-                        >
+                        <label class="field-label" for="expo-name">Full Name <span class="req"
+                                aria-hidden="true">*</span></label>
+                        <input type="text" id="expo-name" name="name" class="field-input"
+                            placeholder="Enter visitor full name" autocomplete="name" enterkeyhint="next" minlength="2"
+                            maxlength="120" data-error="err-expo-name" required>
                         <div id="err-expo-name" class="error-msg">
                             <span role="img" aria-label="Error">⚠</span> Please enter full name (at least 2 characters).
                         </div>
                     </div>
 
                     <div class="field">
-                        <label class="field-label" for="expo-phone">Mobile Number <span class="req" aria-hidden="true">*</span></label>
-                        <span id="hint-expo-phone" class="field-hint">10-digit WhatsApp or calling number (e.g. 90190 03131)</span>
-                        <input
-                            type="tel"
-                            id="expo-phone"
-                            name="phone"
-                            class="field-input"
-                            placeholder="+91 98765 43210"
-                            inputmode="tel"
-                            autocomplete="tel"
-                            enterkeyhint="next"
-                            pattern="[0-9+\-\s()]{10,16}"
-                            aria-describedby="hint-expo-phone"
-                            data-error="err-expo-phone"
-                            required
-                        >
+                        <label class="field-label" for="expo-phone">Mobile Number <span class="req"
+                                aria-hidden="true">*</span></label>
+                        <span id="hint-expo-phone" class="field-hint">10-digit WhatsApp or calling number (e.g. 90190
+                            03131)</span>
+                        <input type="tel" id="expo-phone" name="phone" class="field-input" placeholder="+91 98765 43210"
+                            inputmode="tel" autocomplete="tel" enterkeyhint="next" pattern="[0-9+\-\s()]{10,16}"
+                            aria-describedby="hint-expo-phone" data-error="err-expo-phone" required>
                         <div id="err-expo-phone" class="error-msg">
                             <span role="img" aria-label="Error">⚠</span> Enter a valid 10-digit mobile number.
                         </div>
                     </div>
 
                     <div class="field">
-                        <label class="field-label" for="expo-email">Email Address <span class="opt">(Optional)</span></label>
-                        <input
-                            type="email"
-                            id="expo-email"
-                            name="email"
-                            class="field-input"
-                            placeholder="name@example.com"
-                            autocomplete="email"
-                            autocorrect="off"
-                            autocapitalize="none"
-                            spellcheck="false"
-                            enterkeyhint="next"
-                            data-error="err-expo-email"
-                        >
+                        <label class="field-label" for="expo-email">Email Address <span
+                                class="opt">(Optional)</span></label>
+                        <input type="email" id="expo-email" name="email" class="field-input"
+                            placeholder="name@example.com" autocomplete="email" autocorrect="off" autocapitalize="none"
+                            spellcheck="false" enterkeyhint="next" data-error="err-expo-email">
                         <div id="err-expo-email" class="error-msg">
-                            <span role="img" aria-label="Error">⚠</span> Enter an email address in the format name@example.com.
+                            <span role="img" aria-label="Error">⚠</span> Enter an email address in the format
+                            name@example.com.
                         </div>
                     </div>
 
@@ -666,10 +658,6 @@
                                 <span class="radio-card-box">5 BHK</span>
                             </label>
                             <label class="radio-card">
-                                <input type="radio" name="unit_interest" value="Duplex">
-                                <span class="radio-card-box">Duplex</span>
-                            </label>
-                            <label class="radio-card">
                                 <input type="radio" name="unit_interest" value="Exploring All">
                                 <span class="radio-card-box">Exploring All</span>
                             </label>
@@ -677,32 +665,28 @@
                     </fieldset>
 
                     <div class="field">
-                        <label class="field-label" for="expo-notes">Notes / Remarks <span class="opt">(Optional)</span></label>
-                        <textarea
-                            id="expo-notes"
-                            name="notes"
-                            class="field-textarea"
-                            placeholder="Preferred floor, visit plan, or specific requirement..."
-                            maxlength="500"
-                            enterkeyhint="done"
-                        ></textarea>
+                        <label class="field-label" for="expo-notes">Notes / Remarks <span
+                                class="opt">(Optional)</span></label>
+                        <textarea id="expo-notes" name="notes" class="field-textarea"
+                            placeholder="Preferred floor, visit plan, or specific requirement..." maxlength="500"
+                            enterkeyhint="done"></textarea>
                     </div>
 
                     <div class="consent-box">
                         <label class="consent-label" for="expo-consent">
-                            <input
-                                type="checkbox"
-                                id="expo-consent"
-                                name="dpdp_consent"
-                                data-error="err-expo-consent"
-                                required
-                            >
+                            <input type="checkbox" id="expo-consent" name="dpdp_consent" data-error="err-expo-consent"
+                                required>
                             <span>
-                                I consent to Weisdom Design Build storing my details and contacting me via Call, WhatsApp, or Email regarding Ample Living under the <strong>DPDP Act 2023</strong>. I agree to the <a href="../privacy-policy/" target="_blank">Privacy Policy</a> &amp; <a href="../rera-policy/" target="_blank">RERA Terms</a>. <span class="req" aria-hidden="true">*</span>
+                                I consent to Weisdom Design Build storing my details and contacting me via Call,
+                                WhatsApp, or Email regarding Ample Living under the <strong>DPDP Act 2023</strong>. I
+                                agree to the <a href="../privacy-policy/" target="_blank">Privacy Policy</a> &amp; <a
+                                    href="../rera-policy/" target="_blank">RERA Terms</a>. <span class="req"
+                                    aria-hidden="true">*</span>
                             </span>
                         </label>
                         <div id="err-expo-consent" class="error-msg">
-                            <span role="img" aria-label="Error">⚠</span> Consent is required before submitting your enquiry.
+                            <span role="img" aria-label="Error">⚠</span> Consent is required before submitting your
+                            enquiry.
                         </div>
                     </div>
 
@@ -720,7 +704,8 @@
                 <div class="success-mark" aria-hidden="true">✓</div>
                 <h2 class="success-title" id="expoSuccessTitle" tabindex="-1">Thank You for Visiting!</h2>
                 <p class="success-desc" id="expoSuccessDesc">
-                    Your enquiry has been recorded cleanly. Our Ample Living relationship advisor will connect with you shortly.
+                    Your enquiry has been recorded cleanly. Our Ample Living relationship advisor will connect with you
+                    shortly.
                 </p>
                 <div class="success-actions">
                     <button type="button" id="expoResetBtn" class="expo-btn">Submit Another Entry</button>
@@ -992,4 +977,5 @@
         })();
     </script>
 </body>
+
 </html>
